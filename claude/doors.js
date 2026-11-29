@@ -15,6 +15,9 @@
      find tabs with a board may also give x:[x0,x1]: a column of the board instead of a full row
      a find tab may give deep:[{sec, t, p:[paragraphs], ids, set, tr:[...], hear, rows:[[term,text]], back}] instead: one long explanation per screen,
        with prev/next and a list of topics; its links (if any) come on the last card
+     a find tab with deep may also give n:[[ids],[ids],...] on a card: one entry per line of tr. The board shows those controls with a gold number
+       for the line they belong to (a control pressed twice gets two numbers), so the card reads "1 here, 2 here". The crop is made of n plus ids.
+       Each deep find tab keeps its own place (st["dk_"+id]); the deep door keeps st.deep. (Raz, 2026-11-29: the Crave sequencer, one action per card.)
      a find tab may give bands:[{t, jt, y:[y0,y1], x, ids, intro}] instead (jt: a shorter name for its jump button): several parts of the board one under the other in one tab,
        with a row of jump buttons that stays on top (the whole board as one tab: jacks, rows, sequencer)
      a find tab may give mine:true (and a hint) instead: "my sounds", for a device with no memory. A sound is a name, and only what differs
@@ -103,6 +106,15 @@ function crops(ids,set){
   cl.forEach(g=>add(cropSvg(g,set)));
   return box;
 }
+/* gold numbers on the board: n[i] = the controls of line i+1. A control in several lines gets one badge with all its numbers ("1·4") */
+function numbers(box,n){const NS="http://www.w3.org/2000/svg",at={};
+  n.forEach((ids,i)=>ids.forEach(id=>{(at[id]=at[id]||[]).push(i+1)}));
+  box.querySelectorAll("svg").forEach(s=>Object.keys(at).forEach(id=>{const r=BOX[id];if(!r||!s.querySelector(`.ctl[data-id="${id}"]`))return;
+    const knob=!!s.querySelector(`.ctl[data-id="${id}"] circle`);  /* a knob: beside it, so the name stays readable */
+    const t=at[id].join("·"),w=28+(t.length-1)*9,x=knob?r[0]+r[2]-w/2:r[0]+r[2]-w+8,cy=knob?r[1]+r[3]/2:r[1]+4;
+    const g=document.createElementNS(NS,"g");g.setAttribute("class","num");
+    g.innerHTML=`<rect x="${x}" y="${cy-14}" width="${w}" height="28" rx="14" fill="#f2c94c" stroke="#1a1a1a" stroke-width="3"/><text x="${x+w/2}" y="${cy+6}" text-anchor="middle" font-size="18" font-weight="800" fill="#1a1a1a">${t}</text>`;
+    s.appendChild(g)}))}
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-c]");if(b){openCtl(b.dataset.c);return}
   const g=e.target.closest(".crop .ctl");if(g)openCtl(g.dataset.id);
@@ -198,7 +210,7 @@ function drawFind(q){
     rc.forEach(r=>el.insertAdjacentHTML("beforeend",qa(r[0],r[1])));
     F.forEach((x,xi)=>{if(x.deep)x.deep.forEach((c,ci)=>{if(hit(c.t)||(c.p||[]).some(t=>hit(plain(t)))){
       const bt=document.createElement("button");bt.className="row";bt.innerHTML=`<div class="he">📚 ${c.t}</div><p>${x.tab}</p>`;
-      bt.onclick=()=>{st.deep=ci;fi=xi;drawFind()};el.appendChild(bt)}})});
+      bt.onclick=()=>{st["dk_"+x.id]=ci;fi=xi;drawFind()};el.appendChild(bt)}})});
     F.forEach((x,xi)=>{if(x.mine)(st.mine||[]).forEach((pt,pi)=>{if(hit(pt.n)||hit(pt.t||"")){
       const bt=document.createElement("button");bt.className="row";bt.innerHTML=`<div class="he">⭐ ${esc(pt.n)}</div><p>${x.tab}</p>`;
       bt.onclick=()=>{mineView=pi;ed=null;fi=xi;drawFind()};el.appendChild(bt)}})});
@@ -391,14 +403,16 @@ function drawEdit(f,el){
 
 /* a deep tab: one long explanation per screen */
 function drawDeep(f,el,again,scr){
-  again=again||drawFind;const C=f.deep||f.cards,k=Math.max(0,Math.min(st.deep||0,C.length-1)),c=C[k];st.deep=k;save();
+  again=again||drawFind;const sk=f.deep&&f.id?"dk_"+f.id:"deep";
+  const C=f.deep||f.cards,k=Math.max(0,Math.min(st[sk]||0,C.length-1)),c=C[k];st[sk]=k;save();
   if(scr){const mb=document.createElement("button");mb.className="menubtn";mb.textContent="☰ כל הנושאים";mb.onclick=()=>{deepMenu=true;again()};el.appendChild(mb);
     st.seen=st.seen||{};st.seen[k]=1;save()}
   else{const pick=document.createElement("select");pick.className="search";
   pick.innerHTML=C.map((x,i)=>`<option value="${i}"${i===k?" selected":""}>${i+1}. ${x.t}</option>`).join("");
-  pick.onchange=()=>{st.deep=+pick.value;again()};el.appendChild(pick)}
+  pick.onchange=()=>{st[sk]=+pick.value;again()};el.appendChild(pick)}
   el.insertAdjacentHTML("beforeend",`${c.sec?`<span class="tag">${c.sec}</span>`:""}<span class="count">${k+1} / ${C.length}</span><h2>${c.t}</h2>`);
-  if(c.ids)el.appendChild(crops(c.ids,c.set||HOME));
+  if(c.n){const all=[...new Set([].concat(...c.n,c.ids||[]))];const cb=crops(all,c.set||HOME);numbers(cb,c.n);el.appendChild(cb)}
+  else if(c.ids)el.appendChild(crops(c.ids,c.set||HOME));
   (c.p||[]).forEach(t=>el.insertAdjacentHTML("beforeend",`<p class="lead">${tx(t)}</p>`));
   if(c.rows)el.insertAdjacentHTML("beforeend",c.rows.map(r=>qa(r[0],r[1])).join(""));
   if(c.tr)el.insertAdjacentHTML("beforeend",`<div class="box"><strong class="h">👆 נסה</strong><ol>${c.tr.map(x=>`<li>${tx(x)}</li>`).join("")}</ol></div>`);
@@ -408,7 +422,7 @@ function drawDeep(f,el,again,scr){
   if(k===C.length-1&&f.links)el.insertAdjacentHTML("beforeend",`<p class="hint">${f.hint||""}</p><div class="links">${f.links.map(m=>`<a href="${m[0]}"><span>${m[1]}</span><small>${m[2]}</small></a>`).join("")}</div>`);
   const nv=document.createElement("div");nv.className="navrow";nv.style.padding="4px 0 8px";
   nv.innerHTML=`<button${k===0?" disabled":""}>→ הקודם</button><button class="next"${k===C.length-1?" disabled":""}>הבא ←</button>`;
-  nv.children[0].onclick=()=>{st.deep=k-1;again()};nv.children[1].onclick=()=>{st.deep=k+1;again()};
+  nv.children[0].onclick=()=>{st[sk]=k-1;again()};nv.children[1].onclick=()=>{st[sk]=k+1;again()};
   el.appendChild(nv);
   if(f.archive)archBtn(el,f.archive);
   $(scr||"#findScroll").scrollTop=0;
