@@ -45,6 +45,17 @@
 .do li.on .hr{color:var(--fg)}
 .do li.past{opacity:.45}
 .clock{margin:0;font-size:.88rem;color:var(--muted)}
+.prepl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.prepl>li{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 12px;cursor:pointer}
+.prepl .dot{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--chipline);display:grid;place-items:center;font-size:1rem;margin-top:1px}
+.prepl .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.prepl .tx b{font-size:1.05rem}
+.prepl .tx ul{margin:0;padding-inline-start:1.1em;display:flex;flex-direction:column;gap:3px}
+.prepl .tx .back{margin:0}
+.prepl>li.on{border-color:var(--green);background:#16261d}
+.prepl>li.on .dot{background:var(--green);border-color:var(--green);color:#0d1a12}
+.cnt{font-family:var(--mono);font-size:.8rem;color:var(--chipfg);margin-inline-start:6px}
+.playrow .gobtn{background:var(--magenta);border-color:var(--magenta);color:#fff;font-size:1.05rem}
 .why{margin:0;color:var(--muted);font-size:.95rem}
 .next{margin:0;font-size:.92rem;color:var(--gold)}
 .next:empty{display:none}
@@ -83,9 +94,9 @@ textarea{width:100%;min-height:62px;background:var(--panel);border:1px solid var
 
 <main>
   <section class="view" id="v-prep"><div class="scroll"><div class="inner" id="prep"></div></div>
-    <div class="playrow"><button class="ok" data-ok="prep" data-on="✓ מוכן" data-off="✓ הכל מוכן"></button></div></section>
+    <div class="playrow"><button class="gobtn" id="gobtn">🌀 יוצאים למסע ←</button></div></section>
   <section class="view" id="v-go"><div class="scroll"><div class="inner" id="go"></div></div>
-    <div class="playrow"><button class="timer" id="timer"></button><button class="ok" data-ok="go" data-on="✓ נעשה" data-off="✓ עשיתי"></button></div></section>
+    <div class="playrow"><button class="timer" id="timer"></button></div></section>
   <section class="view" id="v-after"><div class="scroll"><div class="inner" id="after"></div></div></section>
 </main>
 
@@ -141,7 +152,7 @@ const DEV={
     [40,"[VOLUME] משעה 9 לשעה 7.","שוב רק קיק ובס, אבל עכשיו הם נשמעים אחרת."]]],
   reset:"מוציאים את הכבל. [NOISE/VCF MOD] ו־[RESONANCE] לשעה 7. [ENVELOPE (VCF)] ו־[DECAY (VCF)] לשעה 12. [CUTOFF] ו־[ENVELOPE (VCO 1)] לשעה 2. [VOLUME] לשעה 9. זה 🏠 הבית."}
 };
-const CLOCK="השעות כמו בשעון: שעה 7 זה עד הסוף שמאלה (אפס), שעה 12 זה האמצע, שעה 5 זה עד הסוף ימינה.";
+const CLOCK="שעה 7: עד הסוף שמאלה · שעה 12: האמצע · שעה 5: עד הסוף ימינה";
 /* The five stages: [name, minutes, short line, why]. 12 minutes. */
 const STAGES=[
  ["עוגן",2,"רק קיק ובס","המוח מתרגל לחזרה, ואז כל שינוי קטן מרגיש גדול."],
@@ -161,7 +172,7 @@ const QS=[["first","איפה הרגשתי שינוי בפעם הראשונה?","
 const KEY="journey1",$=s=>document.querySelector(s);
 let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!st||!DEV[st.dev])st={dev:"crave",tab:"prep",done:{},a:{},cur:0};
-st.done=st.done||{};st.a=st.a||{};if(!(st.cur>=0&&st.cur<STAGES.length))st.cur=0;
+st.done=st.done||{};st.a=st.a||{};st.prep=st.prep||{};if(!(st.cur>=0&&st.cur<STAGES.length))st.cur=0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const mmss=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 
@@ -169,28 +180,28 @@ const mmss=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 function drawStrip(){
   document.querySelectorAll("[data-dev]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.dev===st.dev));
   document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("done",!!st.done[b.dataset.v]));
-  document.querySelectorAll("[data-ok]").forEach(b=>{const on=!!st.done[b.dataset.ok];b.classList.toggle("on",on);b.textContent=on?b.dataset.on:b.dataset.off});
 }
+/* The setup tab: four rows to tick. The device rows are kept per device, so switching devices shows its own ticks. */
+const prepRows=d=>[
+ ["drum","🥁","האימפקט: קיק ישר, ארבע לתיבה",`<p class="back">כולם מסונכרנים אליו. המהירות לא משנה, גם איטי עובד.</p>`],
+ ["bass","🎸","הוולקה בס: תו אחד שחוזר",`<p class="back">לא נוגעים בו כל המסע.</p>`],
+ [st.dev+"-start",d.e,`${d.n}: נקודת התחלה`,`<ul>${d.start.map(x=>`<li>${K(x)}</li>`).join("")}</ul>`],
+ [st.dev+"-tune","🎯",`${d.n} מעל הבס, באותו תו`,`<p>${K(d.tune)}</p><p class="back">💡 כששני צלילים כמעט באותו תו, שומעים ״וואו־וואו״ איטי. מסובבים עד שהוא נעלם: זה אותו תו בדיוק.</p>`]];
 function drawPrep(){
-  const d=DEV[st.dev];
-  $("#prep").innerHTML=`<span class="tag">תרגיל פסיכדלי · ${TOTAL} דקות · בלי לעצור</span>
+  const d=DEV[st.dev],rows=prepRows(d),n=rows.filter(r=>st.prep[r[0]]).length;
+  $("#prep").innerHTML=`<span class="tag">תרגיל פסיכדלי · ${TOTAL} דקות</span>
 <h2>מסע, לא שיר</h2>
-<p class="lead">ההפתעה לא באה מדרופ ולא מצליל חדש. היא באה משינוי איטי של צליל אחד.</p>
-<div class="box roles">
-<div class="role"><b>🧱 עוגן</b><span>האימפקט: קיק ישר, ארבע לתיבה. לא נוגעים בו.</span></div>
-<div class="role"><b>🧱 עוגן</b><span>הוולקה בס: תו אחד חוזר. לא נוגעים בו.</span></div>
-<div class="role mv"><b>🌊 המסע</b><span>${d.e} ${d.n}: כאן קורה הכל.</span></div>
-<p class="back">כולם בקצב של האימפקט. הקצב עצמו לא משנה: גם איטי עובד.</p>
-</div>
-<div class="box"><strong class="h">🏁 נקודת התחלה</strong><ul class="list">${d.start.map(x=>`<li>${K(x)}</li>`).join("")}</ul>
-<p class="clock">🕐 ${CLOCK}</p></div>
-<div class="box"><strong class="h">🎯 שלא יתנגש בבס</strong>${K(d.tune)}
-<p class="back">💡 טריק אוזן: כששני צלילים כמעט באותו תו, שומעים ״וואו־וואו־וואו״ איטי. מסובבים עד שהוא נעלם, וזה אותו תו בדיוק.</p></div>
-<div class="box hear"><strong class="h">📏 הכללים</strong><ul class="list">
+<p class="lead">קיק ובס עומדים במקום. כל המסע קורה ב${d.n}: שינויים איטיים, בלי דרופ ובלי תווים חדשים.</p>
+<div class="box"><strong class="h">🧰 מכינים<span class="cnt">${n} מתוך ${rows.length}</span></strong>
+<p class="back">נוגעים בשורה כשהיא מוכנה.</p>
+<ul class="prepl">${rows.map(r=>`<li data-k="${r[0]}" class="${st.prep[r[0]]?"on":""}" role="checkbox" aria-checked="${!!st.prep[r[0]]}"><span class="dot">${st.prep[r[0]]?"✓":r[1]}</span><div class="tx"><b>${r[2]}</b>${r[3]}</div></li>`).join("")}</ul></div>
+<div class="box hear"><strong class="h">📏 ארבעה כללים למסע</strong><ul class="list">
 <li>לא מוסיפים תווים או צלילים.</li><li>ידית אחת בכל פעם.</li><li>כל שינוי לאט יותר ממה שנראה לך.</li><li>לא עוצרים את הלופ.</li></ul></div>
-<div class="box"><strong class="h">🔴 מקליטים</strong>טלפון מקליט מההתחלה עד הסוף. קשה לשמוע שינוי איטי תוך כדי נגינה, ובהקלטה שומעים הכל.</div>
+<p class="clock">🕐 ${CLOCK}</p>
 <div class="links"><a class="ghost" href="${d.href}#find">📍 איפה הכפתורים: הלוח של ${d.n}</a></div>
 <p class="back">השעות הן נקודת פתיחה, לא נבדקו על המכשיר. מה שנשמע טוב, הוא הנכון.</p>`;
+  document.querySelectorAll(".prepl>li").forEach(li=>li.onclick=()=>{const k=li.dataset.k;if(st.prep[k])delete st.prep[k];else st.prep[k]=1;
+    if(prepRows(DEV[st.dev]).every(r=>st.prep[r[0]]))st.done.prep=1;else delete st.done.prep;save();drawStrip();drawPrep()});
 }
 const stageAt=el=>{let i=0;while(i+1<STAGES.length&&el>=START[i+1])i++;return i};
 const offs=steps=>steps.reduce((o,x,j)=>(o.push(j?o[j-1]+steps[j-1][0]:0),o),[]); /* where each step starts inside its stage */
@@ -204,20 +215,21 @@ function drawGo(pulse){
 <li>מתחילים הקלטה בטלפון.</li>
 <li>מפעילים את שלושת המכשירים, שינגנו יחד בקצב אחד.</li>
 <li>נוגעים ב־▶ למטה. מכאן הדף מראה מה עושים בכל רגע.</li></ol></div>`:"";
-  $("#go").innerHTML=`${ended?`<div class="box endbox"><strong class="h">✓ נחתת</strong>עכשיו מקשיבים להקלטה, ועונים על שלוש שאלות.<div class="rowbtn"><button id="toafter">👂 לשאלות</button></div></div>`:""}
+  $("#go").innerHTML=`${ended?`<div class="box endbox"><strong class="h">✓ נחתת</strong>עכשיו מקשיבים להקלטה, ועונים על שלוש שאלות.<div class="rowbtn"><button id="toafter">👂 לשאלות</button></div></div>
+<div class="box"><strong class="h">↩ מחזירים את ${d.n} לבית</strong>${K(d.reset)}<p class="back">${K(SPACE.reset)}</p></div>`:""}
 ${pre}
-<div class="now${pulse?" pulse":""}">
+${ended?"":`<div class="now${pulse?" pulse":""}">
 <div class="top"><h2>${i+1}. ${s[0]}</h2><span class="m">${s[1]} דק׳</span></div>
 <p class="next" id="next"></p>
 <ol class="do">${steps.map((x,j)=>`<li class="${j===curStep?"on":run&&j<curStep?"past":""}"><span class="tm">${mmss(o[j])}–${mmss(o[j]+x[0])}</span><div class="tx"><p class="act">${K(x[1])}</p><p class="hr">👂 ${K(x[2])}</p></div></li>`).join("")}</ol>
-<p class="why">💡 ${s[3]}</p></div>
+<p class="why">💡 ${s[3]}</p></div>`}
 ${i===3?`<div class="box hear"><strong class="h">🎧 בונוס לדקה האחרונה: הצליל זז גם במרחב</strong>${K(SPACE.on)}<p class="back">אין צורך באפקט: באוזניות שומעים את הצליל עובר מאוזן לאוזן. הידיים כבר לא על הסינתיסייזר, אז יש יד פנויה.</p></div>
 <p class="back">מרגיש מסובך בהתחלה? מדלגים על השלב הזה, ונשארים עם שלב 3 עוד שתי דקות.</p>`:""}
 ${i===4?`<p class="back">${K(SPACE.back)}</p>`:""}
-<p class="clock">🕐 ${CLOCK} הזמנים בכל צעד סופרים מתחילת השלב.</p>
+<p class="clock">🕐 ${CLOCK}<br>⏱ הזמנים ליד כל צעד סופרים מתחילת השלב.</p>
 <ol class="stages">${STAGES.map((x,j)=>`<li data-i="${j}" class="${j===i?"cur":run&&j<i?"past":""}"><span class="m">${x[1]} דק׳</span><b>${x[0]}</b><span>${x[2]}</span></li>`).join("")}</ol>
 <p class="back">${run?"נגיעה בשלב קופצת אליו, והטיימר ממשיך משם.":"נגיעה בשלב: מתחילים ממנו."}</p>
-<div class="box"><strong class="h">↩ חזרה לבסיס</strong>${K(d.reset)}<p class="back">${K(SPACE.reset)}</p></div>`;
+${ended?"":`<div class="box"><strong class="h">↩ חזרה לבסיס</strong>${K(d.reset)}<p class="back">${K(SPACE.reset)}</p></div>`}`;
   document.querySelectorAll(".stages li").forEach(li=>li.onclick=()=>jump(+li.dataset.i));
   const ta=$("#toafter");if(ta)ta.onclick=()=>go("after");
   if(pulse)$("#v-go .scroll").scrollTop=0;
@@ -249,10 +261,10 @@ const elapsed=()=>Math.floor((Date.now()-t0)/1000);
 function showTime(){
   const nx=$("#next");
   if(!run){tb.className=ended?"timer end":"timer";
-    tb.textContent=ended?"↺ שוב":st.cur?"▶ משלב "+(st.cur+1)+" · "+mmss(TOTAL*60-START[st.cur]):"▶ "+mmss(TOTAL*60);
+    tb.textContent=ended?"↺ עוד מסע":st.cur?"▶ מתחילים משלב "+(st.cur+1)+" · "+mmss(TOTAL*60-START[st.cur]):"▶ מתחילים · "+mmss(TOTAL*60);
     if(nx)nx.textContent="";return}
   const el=elapsed(),left=TOTAL*60-el;
-  tb.textContent="⏱ "+mmss(Math.max(0,left));
+  tb.textContent="⏸ "+mmss(Math.max(0,left))+" · לעצור";
   if(nx){const i=st.cur,steps=DEV[st.dev].st[i],o=offs(steps),j=curStep;
     nx.textContent=j+1<steps.length?"⏭ הצעד הבא בעוד "+mmss(START[i]+o[j+1]-el)
       :i+1<STAGES.length?"⏭ הבא: "+STAGES[i+1][0]+" · בעוד "+mmss(START[i+1]-el):"⏭ עוד "+mmss(Math.max(0,left))+" עד הסוף"}
@@ -277,7 +289,7 @@ tb.onclick=()=>{if(run){stopTimer();drawGo();return}startAt(ended?0:st.cur)};
 
 /* ---------- buttons ---------- */
 document.querySelectorAll("[data-dev]").forEach(b=>b.onclick=()=>{st.dev=b.dataset.dev;save();drawAll()});
-document.querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>{const k=b.dataset.ok;if(st.done[k])delete st.done[k];else st.done[k]=1;save();drawStrip()});
+$("#gobtn").onclick=()=>{go("go");$("#v-go .scroll").scrollTop=0};
 function go(v){st.tab=v;save();
   document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v))}
