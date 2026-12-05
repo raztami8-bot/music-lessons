@@ -34,8 +34,17 @@
 .now .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .now h2{margin:0;font-size:1.6rem}
 .now .m{font-family:var(--mono);font-size:.85rem;color:var(--chipfg)}
-.now .do{margin:0;padding-inline-start:1.2em;display:flex;flex-direction:column;gap:6px;font-size:1.1rem}
-.now .do.one{list-style:none;padding:0}
+.do{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.do li{display:flex;gap:10px;align-items:flex-start;border-inline-start:3px solid var(--line);padding:4px 10px 4px 0;padding-inline-start:10px}
+.do .tm{flex:none;font-family:var(--mono);font-size:.78rem;color:var(--chipfg);min-width:5.6em;padding-top:4px;direction:ltr;text-align:end}
+.do .tx{flex:1;min-width:0}
+.do .tx p{margin:0}
+.do .act{font-size:1.1rem;font-weight:600}
+.do .hr{color:var(--muted);font-size:.95rem;margin-top:2px}
+.do li.on{border-inline-start-color:var(--gold);background:#2e2a1c;border-radius:10px;border-start-start-radius:0;border-end-start-radius:0}
+.do li.on .hr{color:var(--fg)}
+.do li.past{opacity:.45}
+.clock{margin:0;font-size:.88rem;color:var(--muted)}
 .why{margin:0;color:var(--muted);font-size:.95rem}
 .next{margin:0;font-size:.92rem;color:var(--gold)}
 .next:empty{display:none}
@@ -92,39 +101,58 @@ textarea{width:100%;min-height:62px;background:var(--panel);border:1px solid var
 /* [NAME] is a control as printed on the device. Clock positions: 7 is all the way left, 12 is the middle, 5 is all the way right
    (same as the device pages). They are my starting point, not checked on the device. */
 const K=s=>s.replace(/\[([^\]]+)\]/g,'<span class="en">$1</span>');
+/* Each stage is a list of steps: [seconds, what to do, what you hear]. The seconds of a stage add up to its length,
+   so the timer can light the step you should be doing right now. "משעה X לשעה Y" always says where a knob starts and ends. */
 const DEV={
  crave:{n:"הקרייב",e:"🧡",href:"crave.html",
   start:["מתחילים מ־🏠 הבית של הקרייב, ומשנים רק את [CUTOFF] לשעה 8: כמעט סגור.",
    "רצף פשוט של 8 צעדים, על תו אחד או שניים. מקליטים אותו פעם אחת, ולא נוגעים בו יותר."],
   tune:"את הרצף מקליטים על התו של הבס, אוקטבה או שתיים מעליו. אחר כך [FREQUENCY] לכוונון העדין, עד ששניהם יושבים בדיוק.",
   st:[
-   ["[VOLUME] של הקרייב למטה. מקשיבים רק לקיק ולבס."],
-   ["[VOLUME] חוזר לשעה 9. הצליל כמעט לא נשמע, וזה בסדר.","[CUTOFF] נפתח לאט מאוד, עד שעה 12 בערך."],
-   ["[RESONANCE] עולה לאט, עד שעה 1 בערך: הצליל מתחיל לשרוק.","אחר כך [DECAY] מתארך, עד שעה 3 בערך: הצעדים נמרחים זה לתוך זה."],
-   ["מתג [MOD SOURCE] של המסנן על [LFO], ו־[LFO RATE] לשעה 9.","[VCF MOD] עולה בהדרגה, עד שעה 12: הצליל נושם לבד."],
-   ["[VCF MOD] יורד לאפס, והמתג חוזר ל־[ENV].","[CUTOFF] נסגר לאט, ובסוף [VOLUME] למטה."]],
-  reset:"מתג [MOD SOURCE] על [ENV], [VCF MOD] ו־[RESONANCE] לאפס, [LFO RATE], [CUTOFF] ו־[DECAY] לשעה 12, [VOLUME] לשעה 9. זה 🏠 הבית."},
+   [[120,"לא נוגעים בכלום.","רק קיק ובס. הקרייב מנגן, אבל לא נשמע."]],
+   [[20,"[VOLUME] משעה 7 לשעה 9.","כמעט כלום: המסנן סגור, אז רק זמזום עמום."],
+    [100,"[CUTOFF] משעה 8 לשעה 12. שעה אחת בערך כל 25 שניות.","הצליל מתבהר לאט, כאילו יוצא מתוך מים."]],
+   [[90,"[RESONANCE] משעה 7 לשעה 1.","שריקה עדינה מתחילה לשבת על התווים."],
+    [90,"[DECAY] משעה 12 לשעה 3.","כל תו נמשך יותר, והתווים מתחילים לגעת זה בזה."]],
+   [[15,"מתג [MOD SOURCE] של המסנן מ־[ENV] ל־[LFO]. [LFO RATE] לשעה 9.","עוד לא משתנה כלום, כי [VCF MOD] על שעה 7."],
+    [45,"[VCF MOD] משעה 7 לשעה 12.","המסנן נפתח ונסגר לבד, לאט: הצליל נושם."],
+    [60,"הידיים עוזבות את הקרייב. לא נוגעים בו.","הצליל ממשיך לנשום לבד."]],
+   [[40,"[VCF MOD] משעה 12 לשעה 7, ואז המתג חוזר ל־[ENV].","הנשימה נעלמת. הצליל עומד במקום."],
+    [100,"[CUTOFF] משעה 12 לשעה 8.","הצליל חוזר לתוך המים."],
+    [40,"[VOLUME] משעה 9 לשעה 7.","שוב רק קיק ובס, אבל עכשיו הם נשמעים אחרת."]]],
+  reset:"מתג [MOD SOURCE] על [ENV]. [VCF MOD] ו־[RESONANCE] לשעה 7. [LFO RATE], [CUTOFF] ו־[DECAY] לשעה 12. [VOLUME] לשעה 9. זה 🏠 הבית."},
  edge:{n:"האדג׳",e:"💗",href:"edge.html",
   start:["מתחילים מ־🏠 הבית של האדג׳, ומשנים רק את [CUTOFF] לשעה 8: כמעט סגור.",
    "[ENVELOPE (VCO 1)] לשעה 12: בלי צניחת הגובה של הבום, כדי שיישאר תו נקי.",
    "ב־🏠 הבית [SEQ PITCH MOD] על [OFF], ולכן כל הצעדים על אותו תו. את ה־[VEL] משאירים שונים זה מזה: זה ישמש בשלב 4."],
   tune:"[FREQUENCY (VCO 1)] מסובבים ימינה עד שהאדג׳ והבס נשמעים כמו אותו תו, וממשיכים ימינה עד שזה שוב נשמע אותו תו, גבוה יותר: זו אוקטבה.",
   st:[
-   ["[VOLUME] של האדג׳ למטה. מקשיבים רק לקיק ולבס."],
-   ["[VOLUME] חוזר לשעה 9. הצליל כמעט לא נשמע, וזה בסדר.","[CUTOFF] נפתח לאט מאוד, עד שעה 12 בערך."],
-   ["[RESONANCE] עולה לאט, עד שעה 1 בערך: הצליל מתחיל לשרוק.","[ENVELOPE (VCF)] לשעה 2, ואז [DECAY (VCF)] מתארך, עד שעה 3 בערך: כל מכה פותחת את המסנן, ונסגרת לאט."],
-   ["כבל מ־[VELOCITY] (שקע יציאה) אל [VCF MOD] (שקע כניסה).","[NOISE/VCF MOD] עולה בהדרגה, עד שעה 12: כל צעד פותח את המסנן אחרת."],
-   ["[NOISE/VCF MOD] יורד לאפס, ומוציאים את הכבל.","[CUTOFF] נסגר לאט, ובסוף [VOLUME] למטה."]],
-  reset:"מוציאים את הכבל. [NOISE/VCF MOD] ו־[RESONANCE] לאפס, [ENVELOPE (VCF)] ו־[DECAY (VCF)] לשעה 12, [CUTOFF] ו־[ENVELOPE (VCO 1)] לשעה 2, [VOLUME] לשעה 9. זה 🏠 הבית."}
+   [[120,"לא נוגעים בכלום.","רק קיק ובס. האדג׳ מנגן, אבל לא נשמע."]],
+   [[20,"[VOLUME] משעה 7 לשעה 9.","כמעט כלום: המסנן סגור, אז רק נקישות עמומות."],
+    [100,"[CUTOFF] משעה 8 לשעה 12. שעה אחת בערך כל 25 שניות.","המכות מתבהרות לאט, כאילו יוצאות מתוך מים."]],
+   [[60,"[RESONANCE] משעה 7 לשעה 1.","שריקה עדינה בכל מכה."],
+    [60,"[ENVELOPE (VCF)] משעה 12 לשעה 2.","כל מכה פותחת את המסנן לרגע: ״וואו״ קצר."],
+    [60,"[DECAY (VCF)] משעה 12 לשעה 3.","ה״וואו״ מתארך ונמרח."]],
+   [[20,"כבל מ־[VELOCITY] (שקע יציאה) אל [VCF MOD] (שקע כניסה).","עוד לא משתנה כלום, כי [NOISE/VCF MOD] על שעה 7."],
+    [40,"[NOISE/VCF MOD] משעה 7 לשעה 12.","כל צעד נפתח אחרת: החזקים בהירים, החלשים עמומים."],
+    [60,"הידיים עוזבות את האדג׳. לא נוגעים בו.","הקצב של הבהירות ממשיך לבד."]],
+   [[40,"[NOISE/VCF MOD] משעה 12 לשעה 7, ואז מוציאים את הכבל.","כל הצעדים שוב באותה בהירות."],
+    [100,"[CUTOFF] משעה 12 לשעה 8.","המכות חוזרות לתוך המים."],
+    [40,"[VOLUME] משעה 9 לשעה 7.","שוב רק קיק ובס, אבל עכשיו הם נשמעים אחרת."]]],
+  reset:"מוציאים את הכבל. [NOISE/VCF MOD] ו־[RESONANCE] לשעה 7. [ENVELOPE (VCF)] ו־[DECAY (VCF)] לשעה 12. [CUTOFF] ו־[ENVELOPE (VCO 1)] לשעה 2. [VOLUME] לשעה 9. זה 🏠 הבית."}
 };
+const CLOCK="השעות כמו בשעון: שעה 7 זה עד הסוף שמאלה (אפס), שעה 12 זה האמצע, שעה 5 זה עד הסוף ימינה.";
 /* The five stages: [name, minutes, short line, why]. 12 minutes. */
 const STAGES=[
  ["עוגן",2,"רק קיק ובס","המוח מתרגל לחזרה, ואז כל שינוי קטן מרגיש גדול."],
  ["כניסה",2,"הצליל מתגנב פנימה","שומעים שהוא שם רק כשהוא כבר שם. זו ההפתעה בלי דרופ."],
  ["תנועה",3,"אותו רצף, אופי אחר","הצליל מתחיל לחיות ולהימרח, בלי שנוסף תו אחד."],
- ["נשימה",2,"הצליל זז לבד","הידיים עוצרות, והצליל ממשיך להשתנות. זה השיא."],
+ ["נשימה",2,"הצליל זז לבד","הידיים עוזבות את הצליל, והוא ממשיך להשתנות לבד. זה השיא."],
  ["נחיתה",3,"חוזרים הביתה","מסע טוב גם חוזר, והחזרה עצמה מרגישה כמו גילוי."]
 ];
+/* Movement in space without effects: the mixer's PAN (mono channels 1-2) or BAL (stereo channels), names as in mixer-guide.html. */
+const SPACE={on:"[PAN] של הערוץ שלו במיקסר, או [BAL] אם הוא בערוץ סטריאו: לאט מצד לצד, הלוך וחזור בערך כל 4 תיבות.",
+  back:"אם הזזת את [PAN] או [BAL]: חוזר לאמצע, לאט.",reset:"במיקסר: [PAN] או [BAL] באמצע."};
 const TOTAL=STAGES.reduce((a,s)=>a+s[1],0);
 const START=STAGES.map((s,i)=>STAGES.slice(0,i).reduce((a,x)=>a+x[1]*60,0)); /* seconds where each stage begins */
 const QS=[["first","איפה הרגשתי שינוי בפעם הראשונה?","למשל: בשלב 2, כשהמסנן התחיל להיפתח"],["sharp","היה רגע שהשינוי הרגיש חד מדי? איפה?","למשל: התהודה עלתה מהר מדי"],["lost","היה רגע של ״איך הגעתי לפה״? מתי?","למשל: באמצע הנשימה, פתאום הכל היה אחר"]];
@@ -154,7 +182,8 @@ function drawPrep(){
 <div class="role mv"><b>🌊 המסע</b><span>${d.e} ${d.n}: כאן קורה הכל.</span></div>
 <p class="back">כולם בקצב של האימפקט. הקצב עצמו לא משנה: גם איטי עובד.</p>
 </div>
-<div class="box"><strong class="h">🏁 נקודת התחלה</strong><ul class="list">${d.start.map(x=>`<li>${K(x)}</li>`).join("")}</ul></div>
+<div class="box"><strong class="h">🏁 נקודת התחלה</strong><ul class="list">${d.start.map(x=>`<li>${K(x)}</li>`).join("")}</ul>
+<p class="clock">🕐 ${CLOCK}</p></div>
 <div class="box"><strong class="h">🎯 שלא יתנגש בבס</strong>${K(d.tune)}
 <p class="back">💡 טריק אוזן: כששני צלילים כמעט באותו תו, שומעים ״וואו־וואו־וואו״ איטי. מסובבים עד שהוא נעלם, וזה אותו תו בדיוק.</p></div>
 <div class="box hear"><strong class="h">📏 הכללים</strong><ul class="list">
@@ -164,20 +193,34 @@ function drawPrep(){
 <p class="back">השעות הן נקודת פתיחה, לא נבדקו על המכשיר. מה שנשמע טוב, הוא הנכון.</p>`;
 }
 const stageAt=el=>{let i=0;while(i+1<STAGES.length&&el>=START[i+1])i++;return i};
+const offs=steps=>steps.reduce((o,x,j)=>(o.push(j?o[j-1]+steps[j-1][0]:0),o),[]); /* where each step starts inside its stage */
+function where(el){const i=stageAt(el),o=offs(DEV[st.dev].st[i]),t=el-START[i];let j=0;while(j+1<o.length&&t>=o[j+1])j++;return[i,j]}
+let curStep=-1;
 function drawGo(pulse){
-  const d=DEV[st.dev],i=st.cur,s=STAGES[i],steps=d.st[i];
+  const d=DEV[st.dev],i=st.cur,s=STAGES[i],steps=d.st[i],o=offs(steps);
+  curStep=run?where(elapsed())[1]:-1;
+  const pre=!run&&!ended&&i===0?`<div class="box"><strong class="h">▶ רגע לפני שמתחילים</strong><ol class="list">
+<li>${K(`[VOLUME] של ${d.n} לשעה 7: הרצף שלו ירוץ, אבל לא יישמע.`)}</li>
+<li>מתחילים הקלטה בטלפון.</li>
+<li>מפעילים את שלושת המכשירים, שינגנו יחד בקצב אחד.</li>
+<li>נוגעים ב־▶ למטה. מכאן הדף מראה מה עושים בכל רגע.</li></ol></div>`:"";
   $("#go").innerHTML=`${ended?`<div class="box endbox"><strong class="h">✓ נחתת</strong>עכשיו מקשיבים להקלטה, ועונים על שלוש שאלות.<div class="rowbtn"><button id="toafter">👂 לשאלות</button></div></div>`:""}
+${pre}
 <div class="now${pulse?" pulse":""}">
 <div class="top"><h2>${i+1}. ${s[0]}</h2><span class="m">${s[1]} דק׳</span></div>
-<ol class="do${steps.length<2?" one":""}">${steps.map(x=>`<li>${K(x)}</li>`).join("")}</ol>
-<p class="why">💡 ${s[3]}</p>
-<p class="next" id="next"></p></div>
-${i===3?`<p class="back">מרגיש מסובך בהתחלה? מדלגים על השלב הזה, ונשארים עם שלב 3 עוד שתי דקות.</p>`:""}
+<p class="next" id="next"></p>
+<ol class="do">${steps.map((x,j)=>`<li class="${j===curStep?"on":run&&j<curStep?"past":""}"><span class="tm">${mmss(o[j])}–${mmss(o[j]+x[0])}</span><div class="tx"><p class="act">${K(x[1])}</p><p class="hr">👂 ${K(x[2])}</p></div></li>`).join("")}</ol>
+<p class="why">💡 ${s[3]}</p></div>
+${i===3?`<div class="box hear"><strong class="h">🎧 בונוס לדקה האחרונה: הצליל זז גם במרחב</strong>${K(SPACE.on)}<p class="back">אין צורך באפקט: באוזניות שומעים את הצליל עובר מאוזן לאוזן. הידיים כבר לא על הסינתיסייזר, אז יש יד פנויה.</p></div>
+<p class="back">מרגיש מסובך בהתחלה? מדלגים על השלב הזה, ונשארים עם שלב 3 עוד שתי דקות.</p>`:""}
+${i===4?`<p class="back">${K(SPACE.back)}</p>`:""}
+<p class="clock">🕐 ${CLOCK} הזמנים בכל צעד סופרים מתחילת השלב.</p>
 <ol class="stages">${STAGES.map((x,j)=>`<li data-i="${j}" class="${j===i?"cur":run&&j<i?"past":""}"><span class="m">${x[1]} דק׳</span><b>${x[0]}</b><span>${x[2]}</span></li>`).join("")}</ol>
 <p class="back">${run?"נגיעה בשלב קופצת אליו, והטיימר ממשיך משם.":"נגיעה בשלב: מתחילים ממנו."}</p>
-<div class="box"><strong class="h">↩ חזרה לבסיס</strong>${K(d.reset)}</div>`;
+<div class="box"><strong class="h">↩ חזרה לבסיס</strong>${K(d.reset)}<p class="back">${K(SPACE.reset)}</p></div>`;
   document.querySelectorAll(".stages li").forEach(li=>li.onclick=()=>jump(+li.dataset.i));
   const ta=$("#toafter");if(ta)ta.onclick=()=>go("after");
+  if(pulse)$("#v-go .scroll").scrollTop=0;
   showTime();
 }
 function drawAfter(){
@@ -210,7 +253,9 @@ function showTime(){
     if(nx)nx.textContent="";return}
   const el=elapsed(),left=TOTAL*60-el;
   tb.textContent="⏱ "+mmss(Math.max(0,left));
-  if(nx){const i=st.cur;nx.textContent=i+1<STAGES.length?"הבא: "+STAGES[i+1][0]+" · בעוד "+mmss(START[i+1]-el):"השלב האחרון · עוד "+mmss(Math.max(0,left))}
+  if(nx){const i=st.cur,steps=DEV[st.dev].st[i],o=offs(steps),j=curStep;
+    nx.textContent=j+1<steps.length?"⏭ הצעד הבא בעוד "+mmss(START[i]+o[j+1]-el)
+      :i+1<STAGES.length?"⏭ הבא: "+STAGES[i+1][0]+" · בעוד "+mmss(START[i+1]-el):"⏭ עוד "+mmss(Math.max(0,left))+" עד הסוף"}
 }
 function stopTimer(){clearInterval(tick);tick=null;run=false}
 function startAt(i){ended=false;run=true;st.cur=i;save();t0=Date.now()-START[i]*1000;tb.className="timer run";
@@ -218,7 +263,7 @@ function startAt(i){ended=false;run=true;st.cur=i;save();t0=Date.now()-START[i]*
 function step(){
   const el=elapsed();
   if(el>=TOTAL*60){stopTimer();ended=true;st.cur=0;st.done.go=1;save();drawStrip();drawGo();return}
-  const i=stageAt(el);if(i!==st.cur){st.cur=i;save();drawGo(true)}else showTime();
+  const [i,j]=where(el);if(i!==st.cur){st.cur=i;save();drawGo(true)}else if(j!==curStep)drawGo();else showTime();
 }
 function jump(i){if(run){startAt(i);return}ended=false;st.cur=i;save();drawGo()}
 tb.onclick=()=>{if(run){stopTimer();drawGo();return}startAt(ended?0:st.cur)};
