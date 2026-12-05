@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d1a26">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="חושבים מודולרי">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>חושבים מודולרי · הכתום והסגול מבפנים · גרסת קלוד</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Secular+One&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="doors.css?v=8">
+<style>:root{--magenta:#2fb3a0;--magenta-soft:#17302d;--board:#45c9b5;--chipline:#2c6b62;--chipfg:#d6fff7}</style>
+</head>
+<body>
+
+<div class="bar">
+  <a href="index.html">→ כל המכשירים</a>
+  <h1>חושבים מודולרי</h1>
+  <button class="homebtn" id="homebtn">🏠 הבית: בלי כבלים</button>
+</div>
+
+<main>
+  <section class="view" id="v-learn">
+    <div class="prog" id="prog"></div>
+    <div class="scroll" id="learnScroll"><div class="inner" id="learn"></div></div>
+    <div class="navrow"><button id="prev">→ הקודם</button><button class="next" id="next">הבא ←</button></div>
+  </section>
+  <section class="view" id="v-find">
+    <div class="chips" id="chips" role="tablist"></div>
+    <div class="scroll" id="findScroll"><div class="inner" id="find"></div></div>
+  </section>
+  <section class="view" id="v-play">
+    <div class="chips" id="cats" role="tablist"></div>
+    <div class="scroll" id="playScroll"><div class="inner" id="play"></div></div>
+    <div class="playrow"><button class="timer" id="timer">⏱ דקה</button><button class="ok" id="ok">✓ עשיתי</button><button class="dice" id="dice">🎲 עוד משימה</button></div>
+  </section>
+</main>
+
+<nav class="tabs" role="tablist">
+  <button data-v="learn"><span>🌱</span>להכיר</button>
+  <button data-v="find"><span>🔎</span>לשלוף</button>
+  <button data-v="play"><span>🎲</span>לשחק</button>
+</nav>
+
+<div class="shade" id="shade"><div class="sheet" id="sheet"></div></div>
+
+<script src="crave-data.js?v=17"></script>
+<script src="edge-data.js?v=17"></script>
+<script>
+"use strict";
+/* Thinking modular (2026-12-05): the internal (normalled) connections of the Crave and the Edge, and cables that replace or add.
+   Built like pair.html: both boards in one picture, c_ and e_ prefixes. Facts from the data files and edge-patch.html;
+   what the manuals don't say is a question in CHECKS, not a sentence in a card. */
+const CR=window.CRAVE, ED=window.EDGE, CH=660, OFF=680, EH=640;
+const MARK={c:" 🧡",e:" 💗"}, WHO={c:"בקרייב 🧡",e:"באדג׳ 💗"};
+const P={names:{},info:{},areas:[]};
+[["c",CR],["e",ED]].forEach(([p,X])=>{
+  for(const k in X.names)P.names[p+"_"+k]=X.names[k]+MARK[p];
+  for(const k in X.info)P.info[p+"_"+k]=X.info[k];
+  X.areas.forEach(a=>P.areas.push([a[0],a[1].map(i=>p+"_"+i)]));
+});
+const inner=(s,p,y,h)=>s.replace(/data-id="/g,'data-id="'+p+'_').replace("<svg ",`<svg x="0" y="${y}" width="1000" height="${h}" `);
+P.svg=`<svg viewBox="0 0 1000 ${OFF+EH}" direction="ltr" role="img" aria-label="הקרייב למעלה, האדג׳ למטה">`+
+  inner(CR.svg,"c",0,CH)+
+  `<text x="500" y="${CH+15}" style="font:800 14px Assistant,Arial,sans-serif;fill:#cbbcff;text-anchor:middle">▲ הקרייב 🧡 · האדג׳ 💗 ▼</text>`+
+  inner(ED.svg,"e",OFF,EH)+`</svg>`;
+
+/* who is what, for the sheet that opens on every name */
+const SW={c:["shape","oscsrc","oscdest","vcfmode","vcfsrc","vcfpol","vcamode","susw","lfoshape"],e:["osc1shape","seqpitch","noisecolor","vcamode","osc2shape","hardsync","vcfsel","clock","scale"]};
+const HE={};
+Object.keys(P.names).forEach(id=>{const p=id[0],k=id.slice(2),inf=P.info[id]||"";
+  HE[id]=[ /^j_/.test(k)?(inf.indexOf("יציאה")===0||/^היציאה/.test(inf)?"יציאה ":"כניסה ")+WHO[p]:WHO[p], /^j_|midi/.test(k)?"שקע":SW[p].indexOf(k)>=0?"מתג":"כפתור"]});
+
+/* the home: each one at its own home (crave.html and edge.html), and one cable between them */
+const CHOME={freq:12,pw:12,oscmod:7,mix:7,cutoff:12,reso:7,vcfmod:7,volume:9,attack:7,decay:12,sustain:7,lforate:12,glide:7};
+const EHOME={osc1freq:9,osc1env:2,osc1lvl:3,egdec:10,osc2freq:12,osc2env:12,osc2lvl:7,fm:7,noise:7,cutoff:2,reso:7,vcfdec:12,vcfenv:12,noisevcf:7,vcadec:11,volume:9};
+for(let i=1;i<=8;i++){EHOME["p"+i]=12;EHOME["v"+i]=2}
+const HOME={},HOMESW={};
+for(const k in CHOME)HOME["c_"+k]=CHOME[k];
+for(const k in EHOME)HOME["e_"+k]=EHOME[k];
+Object.entries({shape:"⊿",vcfmode:"LO",vcfsrc:"ENV",vcfpol:"POS",vcamode:"ENV",susw:"OFF"}).forEach(([k,v])=>HOMESW["c_"+k]=v);
+Object.entries({osc1shape:"∧",seqpitch:"OFF",hardsync:"OFF",vcfsel:"LP",vcamode:"FAST",clock:"INT/EXT"}).forEach(([k,v])=>HOMESW["e_"+k]=v);
+const H=o=>Object.assign({},HOME,o||{});
+
+
+const L=[
+ {t:"מה זה מודולרי",all:true,
+  b:"במערכת מודולרית כל חלק הוא קופסה נפרדת: מתנד, מסנן, מגבר, מעטפת, גל איטי. בלי כבלים <b>לא יוצא שום צליל</b>, כי אף חלק לא מחובר לאף חלק. את הדרך שהצליל עובר בונים בעצמך, כבל אחרי כבל.",
+  hear:"הכתום והסגול הם <b>חצי מודולריים</b>: אותם חלקים, אבל כבר מחוברים בפנים. לכן הם מנגנים בלי אף כבל. הדף הזה מלמד לראות את החיבורים הסמויים האלה, ולשנות אותם."},
+ {t:"הדרך של הצליל בכתום",ids:["c_freq","c_mix","c_cutoff","c_volume","c_attack","c_lforate"],
+  b:"בפנים, בלי כבלים: <b>הסיקוונסר</b> אומר למתנד איזה תו ← <b>המתנד</b> ({c_freq}) ← <b>המערבב</b> ({c_mix}) מוסיף רעש ← <b>המסנן</b> ({c_cutoff}) ← <b>המגבר</b> ({c_volume}) ← היציאה.",
+  tr:["<b>המעטפת</b> ({c_attack} ועוד) פותחת את המגבר בכל תו, ומזיזה את המסנן לפי {c_vcfmod}.","<b>הגל האיטי</b> ({c_lforate}) מחכה: הוא מזיז משהו רק כשמתג שולח אותו למתנד או למסנן."],
+  back:"כל שקע בלוח הוא דלת לאחת התחנות בדרך הזו. כבל נכנס באמצע, ומשנה מה עובר משם והלאה."},
+ {t:"כבל שגונב",ids:["c_j_ext","c_j_oscmod","e_j_vcfmod","e_j_ext"],
+  b:"חלק מהכניסות <b>מחליפות</b> חיבור פנימי. ברגע שנכנס כבל, מה שהיה מחובר שם בפנים מתנתק. לחיבור כזה קוראים ״נורמל״: הוא קיים רק כל עוד השקע ריק.",
+  tr:["{c_j_ext}: הכבל נכנס במקום הרעש של הכתום.","{c_j_oscmod}: הכבל נכנס במקום המעטפת, כשמתג {c_oscsrc} על [ENV/OSC MOD].","{e_j_vcfmod} ו־{e_j_ext}: בסגול, הכבל נכנס במקום הרעש.","{e_j_adv}: בסגול, הכבל לוקח את הקצב, ו־{e_tempo} מפסיק לעבוד."],
+  back:"עוד שלוש כניסות בכתום ({c_j_osccv}, {c_j_envgate}, {c_j_vcacv}) הן כנראה גם ״גונבות״, אבל המדריך לא אומר. המשימות שלהן מסומנות 🔍, ואתה בודק."},
+ {t:"כבל שמוסיף",ids:["c_j_vcfcut","c_cutoff","c_j_vcfres"],
+  b:"כניסות אחרות <b>מוסיפות</b>. הכפתור שליד עדיין קובע את נקודת ההתחלה, והכבל מזיז ממנה. דוגמה: {c_j_vcfcut} מתווסף למה ש־{c_cutoff} קובע.",
+  hear:"מכאן הכלל: כשכבל ״מוסיף״ ולא שומעים כלום, בודקים שהכפתור שליד לא כבר בקצה. מסנן פתוח עד הסוף לא יכול להיפתח עוד."},
+ {t:"השיטה: כבל אחד בכל פעם",
+  b:"כמו בסרטון: מתחילים מצליל פשוט, ומוסיפים <b>כבל אחד</b>. מקשיבים, ושואלים שתי שאלות: <b>מה נגנב?</b> ו<b>מה נוסף?</b> רק אחרי שיש תשובה, מוסיפים את הכבל הבא.",
+  tr:["אחרי כל כבל: מסובבים את הכפתור שליד הכניסה מקצה לקצה.","משהו נשמע טוב? מצלמים את הלוח בטלפון. בלי זה, בעוד שבוע אין דרך לחזור אליו."],
+  back:"ככה בדיוק עובדים על מודולרי אמיתי. מה שתלמד כאן עובר איתך הלאה, לכל מערכת."},
+ {t:"עכשיו לשחק",b:"בלשונית לשחק יש שלוש קבוצות: ✂️ שוברים חיבור פנימי, ➕ מוסיפים, ו־🧱 בונים צליל מכמעט כלום, כמו במודולרי.",
+  back:"לפני כל משימה: 🏠 הבית, בלי כבלים חוץ מהשמע.",btn:["🎲 למשימה הראשונה","play"]}
+];
+
+const REC=[
+ ["המתנד מקשיב לגל האיטי","{c_j_lfotri} ← {c_j_osccv}."],
+ ["הגל האיטי מנגן תווים","{c_j_lfosqu} ← {c_j_envgate}, הסיקוונסר עצור."],
+ ["טריל בין שני תווים","{c_j_lfosqu} ← {c_j_oscmod}, {c_oscsrc} על [ENV/OSC MOD], {c_oscdest} על [FREQ]."],
+ ["מסור ופולס יחד","{c_j_pulse} ← {c_j_ext}, {c_mix} לשעה 12."],
+ ["גל אחד, שני מקומות","{c_j_lfotri} ← {c_j_multin}, ואז {c_j_mult1} ← {c_j_vcfcut} ו־{c_j_mult2} ← {c_j_vcfres}."],
+ ["הסגול מתנדנד במקום להתחספס","{c_j_lfotri} ← {e_j_vcfmod}, {e_noisevcf} למעלה."]];
+const FIX=[
+ ["כבל ולא קורה כלום","מיציאה (רקע שחור) לכניסה (מסגרת)? והכפתור שליד הכניסה לא בקצה?"],
+ ["הצליל נעלם כשחיברתי","כנראה כבל ״גונב״: הוא ניתק משהו שהיה מחובר בפנים, ומה שנכנס במקומו שקט. מסובבים את הכפתור שליד, או מוציאים את הכבל."],
+ ["הכל נשמע בלגן","מוציאים את כל הכבלים, חוזרים ל־🏠 הבית, ומוסיפים כבל אחד בכל פעם."],
+ ["הכתום מזמזם בלי הפסקה","{c_vcamode} על [ON]. בחלק מהמשימות זה בכוונה. בשאר: חוזרים ל־[ENV]."]];
+const MORE=[["pair.html","הקרייב והאדג׳ יחד","כבלים בין שני המכשירים"],["crave.html","הקרייב 🧡","להכיר, לשלוף, לשחק"],["edge.html","האדג׳ 💗","להכיר, לשלוף, לשחק"],["edge-patch.html","השקעים באדג׳","מה כל שקע עושה"]];
+
+const M=[
+ /* break an internal connection */
+ {c:"cut",t:"המתנד מקשיב לגל האיטי",d:["{c_play}: הסיקוונסר מנגן.","כבל: {c_j_lfotri} אל {c_j_osccv}.","{c_lforate} לשעה 9, ואחר כך מהר יותר.","👂 הגובה עולה ויורד כמו סירנה."],ids:["c_j_lfotri","c_j_osccv","c_lforate"],from:"🏠 הבית"},
+ {c:"cut",t:"הגל האיטי מנגן תווים",d:["הסיקוונסר עצור.","כבל: {c_j_lfosqu} אל {c_j_envgate}.","{c_lforate}: הקצב של התווים. {c_decay}: האורך של כל תו.","👂 תו אחד שחוזר בקצב של הגל האיטי, בלי הסיקוונסר בכלל. עכשיו {c_play}, ובודקים מה קורה."],ids:["c_j_lfosqu","c_j_envgate","c_lforate","c_decay"],from:"🏠 הבית"},
+ {c:"cut",t:"טריל בין שני תווים",d:["מתג {c_oscsrc} על [ENV/OSC MOD], מתג {c_oscdest} על [FREQ].","כבל: {c_j_lfosqu} אל {c_j_oscmod}.","{c_oscmod} לאט למעלה, עד שהקפיצה נשמעת כמו מרווח שאתה אוהב.","👂 כל תו קופץ בין שני גבהים. הכבל גנב את המקום של המעטפת, ולכן ה״זאפ״ בתחילת התו נעלם."],ids:["c_oscsrc","c_oscdest","c_j_oscmod","c_oscmod"],from:"🏠 הבית, הסיקוונסר מנגן"},
+ {c:"cut",t:"מסור ופולס יחד",d:["כבל: {c_j_pulse} אל {c_j_ext}.","{c_mix} לשעה 12.","מסובבים {c_pw}.","👂 שני גלים מאותו מתנד, ובלי רעש: הכבל גנב את המקום שלו. {c_pw} משנה רק את החצי של הפולס."],ids:["c_j_pulse","c_j_ext","c_mix","c_pw"],from:"🏠 הבית, הסיקוונסר מנגן"},
+ {c:"cut",t:"המגבר מקשיב לגל האיטי",d:["מתג {c_vcamode} על [ON]: זמזום בלי הפסקה.","כבל: {c_j_lfotri} אל {c_j_vcacv}.","{c_lforate} לשעה 12.","👂 העוצמה עולה ויורדת לפי הגל האיטי, ולא לפי התווים."],ids:["c_vcamode","c_j_vcacv","c_j_lfotri","c_lforate"],from:"🏠 הבית, הסיקוונסר מנגן"},
+ {c:"cut",t:"הסגול מתנדנד במקום להתחספס",d:["כבל: {c_j_lfotri} אל {e_j_vcfmod}.","{e_noisevcf} לשעה 12.","{c_lforate} לאט.","👂 החספוס של הרעש בסגול נעלם, והמסנן שלו זז לאט הלוך וחזור. הכבל גנב את המקום של הרעש."],ids:["c_j_lfotri","e_j_vcfmod","e_noisevcf"],from:"🏠 הבית, שניהם מנגנים"},
+ /* add */
+ {c:"add",t:"כבל שמוסיף למסנן",d:["{c_cutoff} לשעה 9: הצליל כהה.","כבל: {c_j_env} אל {c_j_vcfcut}.","מסובבים {c_cutoff} ו־{c_vcfmod}, ומשווים.","👂 המעטפת פותחת את המסנן פעמיים: דרך {c_vcfmod} בפנים, ודרך הכבל. שום דבר לא נגנב, רק נוסף."],ids:["c_j_env","c_j_vcfcut","c_cutoff","c_vcfmod"],set:H({c_cutoff:9}),from:"🏠 הבית, הסיקוונסר מנגן"},
+ {c:"add",t:"גל אחד, שני מקומות",d:["כבל: {c_j_lfotri} אל {c_j_multin}.","{c_j_mult1} אל {c_j_vcfcut}, ו־{c_j_mult2} אל {c_j_vcfres}.","{c_cutoff} לשעה 10, {c_lforate} לאט.","👂 המסנן נפתח והשריקה גדלה יחד, ונסגרים יחד. המפצל הוא חלק מודולרי קלאסי: יציאה אחת שהולכת לשני מקומות."],ids:["c_j_multin","c_j_mult1","c_j_mult2","c_j_vcfcut","c_j_vcfres"],set:H({c_cutoff:10}),from:"🏠 הבית, הסיקוונסר מנגן",min:2},
+ /* build from almost nothing */
+ {c:"build",t:"צליל מכמעט כלום",d:["הכנה: {c_vcamode} על [ON], {c_mix} עד הסוף שמאלה, {c_vcfmod} לאפס, {c_cutoff} לשעה 12. הסיקוונסר עצור: זמזום נקי.","כבל 1: {c_j_lfotri} אל {c_j_vcfcut}. מקשיבים.","כבל 2: {c_j_lfosqu} אל {c_j_envgate}, ומתג {c_vcamode} חוזר ל־[ENV]. עכשיו יש קצב.","כבל 3: {c_j_env} אל {c_j_oscfm}. מקשיבים.","👂 שלושה כבלים, ולכל אחד תשובה אחרת לשאלה ״מה נוסף?״: תנועה, קצב, ואז צבע בתחילת כל תו. ככה בדיוק בונים צליל במודולרי."],ids:["c_vcamode","c_mix","c_j_lfotri","c_j_vcfcut","c_j_lfosqu","c_j_envgate","c_j_env","c_j_oscfm"],from:"🏠 הבית, הסיקוונסר עצור",min:5},
+ {c:"build",t:"הכבל הרביעי שלך",d:["חוזרים לצליל מהמשימה ״צליל מכמעט כלום״.","בוחרים יציאה אחת שעוד לא השתמשת בה, וכניסה אחת שעוד לא השתמשת בה.","לפני שמחברים: מנחשים בקול מה יקרה. אחרי: גונב או מוסיף?","👂 גם ניחוש שלא הצליח מלמד. ככה נבנית תחושה לכבלים."],ids:["c_j_noise","c_j_vcf","c_j_kbcv","c_j_vcmixin","c_j_lforate"],from:"הצליל מהמשימה הקודמת",min:5}
+];
+
+const CHECKS=[
+ {k:"osccv-cut",q:"עם כבל ב־OSC CV, הסיקוונסר עדיין משנה את הגובה של התווים?",at:["play","המתנד מקשיב לגל האיטי"]},
+ {k:"envgate-cut",q:"עם כבל ב־ENV GATE ולחיצה על PLAY, שומעים גם את התווים של הסיקוונסר?",at:["play","הגל האיטי מנגן תווים"]},
+ {k:"vcacv-cut",q:"עם כבל ב־VCA CV, העוצמה זזה לפי הגל האיטי (ולא נשארת קבועה או שקטה)?",at:["play","המגבר מקשיב לגל האיטי"]}];
+window.DOORS={
+ checks:CHECKS,
+ key:"modular1",panel:P,bands:[150,335,455,670,OFF+150,OFF+272,OFF+392,OFF+520],he:HE,
+ home:{knobs:HOME,sw:HOMESW,title:"הבית: כל אחד בבית שלו, בלי כבלים",
+  lead:"כל אחד בבית שלו, כמו בדף שלו, ובלי שום כבל חוץ מהשמע. ככה שומעים רק את החיבורים הפנימיים. הולכים לאיבוד? מוציאים את כל הכבלים וחוזרים לכאן.",
+  quick:["הקרייב בבית שלו, והאדג׳ בבית שלו. הכפתורים בציור מצביעים לאן.","אין כבלים בלוח, חוץ מהשמע למיקסר.","{c_play}: הכתום מנגן את הרצף שלו."],
+  note:"רוב המשימות בכתום לבד. הסגול נכנס רק במשימה אחת.",
+  groups:[
+   ["הקרייב 🧡: צליל קצר ומזמזם","המתגים: {c_vcamode} על [ENV], {c_susw} על [OFF].",["c_freq","c_pw","c_mix","c_cutoff","c_reso","c_vcfmod","c_attack","c_decay","c_sustain","c_volume"]],
+   ["האדג׳ 💗: קיק פשוט","כל [VEL] לשעה 2, {e_seqpitch} על [OFF].",["e_osc1freq","e_osc1env","e_osc1lvl","e_osc2lvl","e_fm","e_noise","e_cutoff","e_vcadec","e_volume"]]]},
+ learn:L,
+ find:[
+  {id:"board",tab:"🎛 השקעים",bands:[
+   {t:"הקרייב 🧡",y:[14,150],ids:CR.areas[0][1].map(i=>"c_"+i),intro:"רקע שחור: יציאה. מסגרת: כניסה. נגיעה בשקע מסבירה מה הוא עושה."},
+   {t:"האדג׳ 💗",y:[OFF+14,OFF+150],ids:ED.areas[0][1].map(i=>"e_"+i),intro:"רקע שחור: יציאה. מסגרת: כניסה."}]},
+  {id:"rec",tab:"🍳 מתכונים",hint:"כל מתכון מתחיל מ־🏠 הבית. החץ הולך מהיציאה אל הכניסה.",rows:REC},
+  {id:"fix",tab:"🛠 לא מנגן?",hint:"קודם שואלים: הכבל גונב או מוסיף?",rows:FIX}],
+ archive:{label:"🔗 דפים קשורים",title:"דפים קשורים",hint:"הכבלים בין שני המכשירים, והדף של כל אחד לבד.",links:MORE},
+ rowKey:id=>/^e_p\d$/.test(id)?"e_p1":/^e_v\d$/.test(id)?"e_v1":id,noRow:{e_led:1,c_lfoled:1,c_leds:1,c_power:1},
+ rowText:{e_p1:{name:"PITCH 1-8 💗",he:"גובה לכל צעד, באדג׳",info:"הגובה של כל צעד."},
+          e_v1:{name:"VEL 1-8 💗",he:"עוצמה לכל צעד, באדג׳",info:"העוצמה של כל צעד. עד הסוף שמאלה: הצעד שותק."}},
+ cats:[["all","הכל"],["cut","✂️ שוברים"],["add","➕ מוסיפים"],["build","🧱 בונים"]],
+ catName:{cut:"✂️ שוברים חיבור פנימי",add:"➕ מוסיפים",build:"🧱 בונים מכמעט כלום"},
+ play:M,
+ /* the Edge is drawn 680 lower: move its boxes. Step numbers under every VEL, and the PITCH box grows up, as in edge.html */
+ setup:(BASE,BOX)=>{const es=BASE.querySelector("svg.edgei");
+   for(let i=1;i<=8;i++){const v=BOX["e_v"+i],p=BOX["e_p"+i],x=v[0]+v[2]/2;
+     es.insertAdjacentHTML("beforeend",`<text x="${x}" y="612" class="l" style="fill:#f2c94c;font-size:14px">${i}</text>`);
+     v[3]=618-v[1];const top=396;p[3]+=p[1]-top;p[1]=top}
+   Object.keys(BOX).forEach(k=>{if(k.indexOf("e_")===0)BOX[k][1]+=OFF})}
+};
+</script>
+<script src="doors.js?v=18"></script>
+</body>
+</html>
