@@ -96,25 +96,26 @@ const DEV={
  crave:{n:"הקרייב",e:"🧡",href:"crave.html",
   start:["מתחילים מ־🏠 הבית של הקרייב, ומשנים רק את [CUTOFF] לשעה 8: כמעט סגור.",
    "רצף פשוט של 8 צעדים, על תו אחד או שניים. מקליטים אותו פעם אחת, ולא נוגעים בו יותר."],
-  tune:"[FREQUENCY] מסובבים עד שהקרייב והבס נשמעים כמו אותו תו, ואז עולים אוקטבה.",
+  tune:"את הרצף מקליטים על התו של הבס, אוקטבה או שתיים מעליו. אחר כך [FREQUENCY] לכוונון העדין, עד ששניהם יושבים בדיוק.",
   st:[
    ["[VOLUME] של הקרייב למטה. מקשיבים רק לקיק ולבס."],
    ["[VOLUME] חוזר לשעה 9. הצליל כמעט לא נשמע, וזה בסדר.","[CUTOFF] נפתח לאט מאוד, עד שעה 12 בערך."],
-   ["[RESONANCE] עולה לאט, עד שעה 1 בערך: הצליל מתחיל לשרוק.","אחר כך [DECAY] מתארך: הצעדים נמרחים זה לתוך זה."],
+   ["[RESONANCE] עולה לאט, עד שעה 1 בערך: הצליל מתחיל לשרוק.","אחר כך [DECAY] מתארך, עד שעה 3 בערך: הצעדים נמרחים זה לתוך זה."],
    ["מתג [MOD SOURCE] של המסנן על [LFO], ו־[LFO RATE] לשעה 9.","[VCF MOD] עולה בהדרגה, עד שעה 12: הצליל נושם לבד."],
    ["[VCF MOD] יורד לאפס, והמתג חוזר ל־[ENV].","[CUTOFF] נסגר לאט, ובסוף [VOLUME] למטה."]],
-  reset:"מתג [MOD SOURCE] על [ENV], [VCF MOD] ו־[RESONANCE] לאפס, [LFO RATE] לשעה 12, [CUTOFF] ו־[DECAY] לשעה 12."},
+  reset:"מתג [MOD SOURCE] על [ENV], [VCF MOD] ו־[RESONANCE] לאפס, [LFO RATE], [CUTOFF] ו־[DECAY] לשעה 12, [VOLUME] לשעה 9. זה 🏠 הבית."},
  edge:{n:"האדג׳",e:"💗",href:"edge.html",
   start:["מתחילים מ־🏠 הבית של האדג׳, ומשנים רק את [CUTOFF] לשעה 8: כמעט סגור.",
-   "כל ה־[PITCH] באותה שעה, כך שכל הצעדים על אותו תו. את ה־[VEL] משאירים שונים זה מזה: זה ישמש בשלב 4."],
-  tune:"[FREQUENCY] של VCO 1 מסובבים עד שהאדג׳ והבס נשמעים כמו אותו תו, ואז עולים אוקטבה.",
+   "[ENVELOPE (VCO 1)] לשעה 12: בלי צניחת הגובה של הבום, כדי שיישאר תו נקי.",
+   "ב־🏠 הבית [SEQ PITCH MOD] על [OFF], ולכן כל הצעדים על אותו תו. את ה־[VEL] משאירים שונים זה מזה: זה ישמש בשלב 4."],
+  tune:"[FREQUENCY (VCO 1)] מסובבים ימינה עד שהאדג׳ והבס נשמעים כמו אותו תו, וממשיכים ימינה עד שזה שוב נשמע אותו תו, גבוה יותר: זו אוקטבה.",
   st:[
    ["[VOLUME] של האדג׳ למטה. מקשיבים רק לקיק ולבס."],
    ["[VOLUME] חוזר לשעה 9. הצליל כמעט לא נשמע, וזה בסדר.","[CUTOFF] נפתח לאט מאוד, עד שעה 12 בערך."],
-   ["[RESONANCE] עולה לאט, עד שעה 1 בערך: הצליל מתחיל לשרוק.","[ENVELOPE (VCF)] לשעה 2, ואז [DECAY (VCF)] מתארך: כל מכה פותחת את המסנן, ונסגרת לאט."],
+   ["[RESONANCE] עולה לאט, עד שעה 1 בערך: הצליל מתחיל לשרוק.","[ENVELOPE (VCF)] לשעה 2, ואז [DECAY (VCF)] מתארך, עד שעה 3 בערך: כל מכה פותחת את המסנן, ונסגרת לאט."],
    ["כבל מ־[VELOCITY] (שקע יציאה) אל [VCF MOD] (שקע כניסה).","[NOISE/VCF MOD] עולה בהדרגה, עד שעה 12: כל צעד פותח את המסנן אחרת."],
    ["[NOISE/VCF MOD] יורד לאפס, ומוציאים את הכבל.","[CUTOFF] נסגר לאט, ובסוף [VOLUME] למטה."]],
-  reset:"מוציאים את הכבל. [NOISE/VCF MOD] ו־[RESONANCE] לאפס, [ENVELOPE (VCF)] ו־[DECAY (VCF)] לשעה 12, [CUTOFF] לשעה 2."}
+  reset:"מוציאים את הכבל. [NOISE/VCF MOD] ו־[RESONANCE] לאפס, [ENVELOPE (VCF)] ו־[DECAY (VCF)] לשעה 12, [CUTOFF] ו־[ENVELOPE (VCO 1)] לשעה 2, [VOLUME] לשעה 9. זה 🏠 הבית."}
 };
 /* The five stages: [name, minutes, short line, why]. 12 minutes. */
 const STAGES=[
@@ -195,7 +196,7 @@ ${QS.map(q=>`<div class="q"><label for="q-${q[0]}">${q[1]}</label><textarea id="
     const ok=()=>{$("#saved").textContent="✓ הועתק. מדביקים בשיחה עם קלוד."};
     if(navigator.clipboard)navigator.clipboard.writeText(txt).then(ok,()=>fallback(txt,ok));else fallback(txt,ok)};
 }
-function fallback(txt,ok){const a=document.createElement("textarea");a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){}a.remove()}
+function fallback(txt,ok){const a=document.createElement("textarea");a.value=txt;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();a.setSelectionRange(0,a.value.length);try{document.execCommand("copy");ok()}catch(e){}a.remove()}
 function drawAll(){drawStrip();drawPrep();drawGo();drawAfter()}
 
 /* ---------- timer: counted from the clock (a sleeping tab does not drift), moves the stage by itself ---------- */
@@ -216,7 +217,7 @@ function startAt(i){ended=false;run=true;st.cur=i;save();t0=Date.now()-START[i]*
   clearInterval(tick);tick=setInterval(step,500);drawGo(true)}
 function step(){
   const el=elapsed();
-  if(el>=TOTAL*60){stopTimer();ended=true;st.cur=0;save();drawGo();return}
+  if(el>=TOTAL*60){stopTimer();ended=true;st.cur=0;st.done.go=1;save();drawStrip();drawGo();return}
   const i=stageAt(el);if(i!==st.cur){st.cur=i;save();drawGo(true)}else showTime();
 }
 function jump(i){if(run){startAt(i);return}ended=false;st.cur=i;save();drawGo()}
