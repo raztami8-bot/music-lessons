@@ -15,6 +15,7 @@
 <style>
 /* One sound, one journey: a psychedelic exercise. Drums and bass stay fixed, all the movement is slow change in one sound on top.
    Same shell as week.html (doors.css, no doors.js): top bar, one card per tab, three tabs at the bottom. Deep indigo.
+   Control names use .en from doors.css (isolated LTR, so "[ENV], [VCF MOD]" keeps its order inside Hebrew).
    Standalone page, not built by build.py. All content is in the script below. Saved under journey1. */
 :root{--bg:#121019;--panel:#1a1724;--card:#221e30;--line:#39334f;
   --magenta:#8b5cf6;--magenta-soft:#2a2045;--chipline:#5a46a0;--chipfg:#e2d9ff}
@@ -26,22 +27,30 @@
 .role b{flex:none;font-size:.82rem;border-radius:999px;padding:1px 10px;border:1px solid var(--line);background:var(--panel)}
 .role.mv b{border-color:var(--gold);color:var(--gold)}
 .roles{display:flex;flex-direction:column;gap:8px}
-.k{font-family:var(--mono);font-size:.86em;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:0 5px;white-space:nowrap}
-.rules{margin:0;padding-inline-start:1.2em;display:flex;flex-direction:column;gap:5px}
-.now{background:var(--magenta-soft);border:1px solid var(--magenta);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.list{margin:0;padding-inline-start:1.2em;display:flex;flex-direction:column;gap:5px}
+.now{background:var(--magenta-soft);border:1px solid var(--magenta);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:9px}
+.now.pulse{animation:pulse 1.2s ease-out}
+@keyframes pulse{0%{box-shadow:0 0 0 0 var(--gold);border-color:var(--gold)}100%{box-shadow:0 0 0 18px transparent}}
 .now .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.now h2{margin:0}
+.now h2{margin:0;font-size:1.6rem}
 .now .m{font-family:var(--mono);font-size:.85rem;color:var(--chipfg)}
-.now ol{margin:0;padding-inline-start:1.2em;display:flex;flex-direction:column;gap:5px;font-size:1.06rem}
+.now .do{margin:0;padding-inline-start:1.2em;display:flex;flex-direction:column;gap:6px;font-size:1.1rem}
+.now .do.one{list-style:none;padding:0}
 .why{margin:0;color:var(--muted);font-size:.95rem}
+.next{margin:0;font-size:.92rem;color:var(--gold)}
+.next:empty{display:none}
 .stages{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.stages li{display:flex;gap:10px;align-items:baseline;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;cursor:pointer}
+.stages li{display:flex;gap:10px;align-items:baseline;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
 .stages .m{flex:none;font-family:var(--mono);font-size:.8rem;color:var(--muted);min-width:3.2em}
 .stages b{flex:none;min-width:4.2em}
 .stages span{color:var(--muted);font-size:.95rem}
 .stages li.cur{border-color:var(--gold);background:#2e2a1c}
 .stages li.cur span{color:var(--fg)}
 .stages li.past{opacity:.45}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+a.ghost{display:inline-block;color:var(--fg);text-decoration:none}
+.endbox .rowbtn{display:flex}
+.endbox button{flex:1;border-radius:999px;padding:12px 10px;font-weight:700;background:var(--magenta);border:1px solid var(--magenta);color:#fff}
 textarea{width:100%;min-height:62px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--fg);font:inherit;resize:vertical}
 .q{display:flex;flex-direction:column;gap:6px}
 .q label{font-weight:700}
@@ -58,16 +67,16 @@ textarea{width:100%;min-height:62px;background:var(--panel);border:1px solid var
   <h1>מסע של צליל אחד</h1>
   <span></span>
 </div>
-<div class="strip"><div class="in" role="group" aria-label="על מה מנגנים">
+<div class="strip"><div class="in" role="group" aria-label="על מה מנגנים את המסע">
   <button data-dev="crave">🧡 על הקרייב</button>
   <button data-dev="edge">💗 על האדג׳</button>
 </div></div>
 
 <main>
   <section class="view" id="v-prep"><div class="scroll"><div class="inner" id="prep"></div></div>
-    <div class="playrow"><button class="ok" data-ok="prep"></button></div></section>
+    <div class="playrow"><button class="ok" data-ok="prep" data-on="✓ מוכן" data-off="✓ הכל מוכן"></button></div></section>
   <section class="view" id="v-go"><div class="scroll"><div class="inner" id="go"></div></div>
-    <div class="playrow"><button class="timer" id="timer"></button><button class="ok" data-ok="go"></button></div></section>
+    <div class="playrow"><button class="timer" id="timer"></button><button class="ok" data-ok="go" data-on="✓ נעשה" data-off="✓ עשיתי"></button></div></section>
   <section class="view" id="v-after"><div class="scroll"><div class="inner" id="after"></div></div></section>
 </main>
 
@@ -80,27 +89,32 @@ textarea{width:100%;min-height:62px;background:var(--panel);border:1px solid var
 <script>
 "use strict";
 /* ---------- content ---------- */
-/* Names in [ ] are written as printed on the device. The clock positions are my starting point, not checked on the device. */
-const K=s=>s.replace(/\[([^\]]+)\]/g,'<span class="k">$1</span>');
+/* [NAME] is a control as printed on the device. Clock positions: 7 is all the way left, 12 is the middle, 5 is all the way right
+   (same as the device pages). They are my starting point, not checked on the device. */
+const K=s=>s.replace(/\[([^\]]+)\]/g,'<span class="en">$1</span>');
 const DEV={
- crave:{n:"הקרייב",e:"🧡",
-  start:"מתג [MOD SOURCE] של המסנן על [ENV], [VCF MOD] ו־[RESONANCE] לאפס, [CUTOFF] לשעה 7 (כמעט סגור), [DECAY] לשעה 12. רצף פשוט של 8 צעדים.",
+ crave:{n:"הקרייב",e:"🧡",href:"crave.html",
+  start:["מתחילים מ־🏠 הבית של הקרייב, ומשנים רק את [CUTOFF] לשעה 8: כמעט סגור.",
+   "רצף פשוט של 8 צעדים, על תו אחד או שניים. מקליטים אותו פעם אחת, ולא נוגעים בו יותר."],
+  tune:"[FREQUENCY] מסובבים עד שהקרייב והבס נשמעים כמו אותו תו, ואז עולים אוקטבה.",
   st:[
    ["[VOLUME] של הקרייב למטה. מקשיבים רק לקיק ולבס."],
-   ["[VOLUME] למעלה. הצליל כמעט לא נשמע, וזה בסדר.","[CUTOFF] נפתח לאט מאוד, עד שעה 12 בערך."],
-   ["[RESONANCE] עולה לאט, עד שהצליל מתחיל לשרוק.","אחר כך [DECAY] מתארך: הצעדים נמרחים זה לתוך זה."],
-   ["מתג [MOD SOURCE] של המסנן על [LFO].","[LFO RATE] לאט, ואז [VCF MOD] עולה בהדרגה: הצליל נושם לבד."],
-   ["[VCF MOD] חוזר לאפס, והמתג חוזר ל־[ENV].","[CUTOFF] נסגר לאט, ובסוף [VOLUME] למטה."]],
-  reset:"מתג [MOD SOURCE] על [ENV], [VCF MOD] ו־[RESONANCE] לאפס, [LFO RATE] לשעה 12."},
- edge:{n:"האדג׳",e:"💗",
-  start:"[RESONANCE] לאפס, [ENVELOPE (VCF)] לשעה 12 (לא מזיז), [CUTOFF] לשעה 8, [DECAY (VCF)] לשעה 12. ב־[VEL] של הצעדים ערכים שונים זה מזה.",
+   ["[VOLUME] חוזר לשעה 9. הצליל כמעט לא נשמע, וזה בסדר.","[CUTOFF] נפתח לאט מאוד, עד שעה 12 בערך."],
+   ["[RESONANCE] עולה לאט, עד שעה 1 בערך: הצליל מתחיל לשרוק.","אחר כך [DECAY] מתארך: הצעדים נמרחים זה לתוך זה."],
+   ["מתג [MOD SOURCE] של המסנן על [LFO], ו־[LFO RATE] לשעה 9.","[VCF MOD] עולה בהדרגה, עד שעה 12: הצליל נושם לבד."],
+   ["[VCF MOD] יורד לאפס, והמתג חוזר ל־[ENV].","[CUTOFF] נסגר לאט, ובסוף [VOLUME] למטה."]],
+  reset:"מתג [MOD SOURCE] על [ENV], [VCF MOD] ו־[RESONANCE] לאפס, [LFO RATE] לשעה 12, [CUTOFF] ו־[DECAY] לשעה 12."},
+ edge:{n:"האדג׳",e:"💗",href:"edge.html",
+  start:["מתחילים מ־🏠 הבית של האדג׳, ומשנים רק את [CUTOFF] לשעה 8: כמעט סגור.",
+   "כל ה־[PITCH] באותה שעה, כך שכל הצעדים על אותו תו. את ה־[VEL] משאירים שונים זה מזה: זה ישמש בשלב 4."],
+  tune:"[FREQUENCY] של VCO 1 מסובבים עד שהאדג׳ והבס נשמעים כמו אותו תו, ואז עולים אוקטבה.",
   st:[
    ["[VOLUME] של האדג׳ למטה. מקשיבים רק לקיק ולבס."],
-   ["[VOLUME] למעלה. הצליל כמעט לא נשמע, וזה בסדר.","[CUTOFF] נפתח לאט מאוד, עד שעה 12 בערך."],
-   ["[RESONANCE] עולה לאט, עד שהצליל מתחיל לשרוק.","אחר כך [DECAY (VCF)] מתארך, ו־[ENVELOPE (VCF)] קצת ימינה."],
-   ["כבל מ־[VELOCITY] (יציאה) אל [VCF MOD].","[NOISE/VCF MOD] עולה בהדרגה: כל צעד פותח את המסנן אחרת."],
-   ["[NOISE/VCF MOD] חוזר לאפס, ומוציאים את הכבל.","[CUTOFF] נסגר לאט, ובסוף [VOLUME] למטה."]],
-  reset:"מוציאים את הכבל, [NOISE/VCF MOD] ו־[RESONANCE] לאפס, [ENVELOPE (VCF)] לשעה 12."}
+   ["[VOLUME] חוזר לשעה 9. הצליל כמעט לא נשמע, וזה בסדר.","[CUTOFF] נפתח לאט מאוד, עד שעה 12 בערך."],
+   ["[RESONANCE] עולה לאט, עד שעה 1 בערך: הצליל מתחיל לשרוק.","[ENVELOPE (VCF)] לשעה 2, ואז [DECAY (VCF)] מתארך: כל מכה פותחת את המסנן, ונסגרת לאט."],
+   ["כבל מ־[VELOCITY] (שקע יציאה) אל [VCF MOD] (שקע כניסה).","[NOISE/VCF MOD] עולה בהדרגה, עד שעה 12: כל צעד פותח את המסנן אחרת."],
+   ["[NOISE/VCF MOD] יורד לאפס, ומוציאים את הכבל.","[CUTOFF] נסגר לאט, ובסוף [VOLUME] למטה."]],
+  reset:"מוציאים את הכבל. [NOISE/VCF MOD] ו־[RESONANCE] לאפס, [ENVELOPE (VCF)] ו־[DECAY (VCF)] לשעה 12, [CUTOFF] לשעה 2."}
 };
 /* The five stages: [name, minutes, short line, why]. 12 minutes. */
 const STAGES=[
@@ -111,20 +125,22 @@ const STAGES=[
  ["נחיתה",3,"חוזרים הביתה","מסע טוב גם חוזר, והחזרה עצמה מרגישה כמו גילוי."]
 ];
 const TOTAL=STAGES.reduce((a,s)=>a+s[1],0);
-const QS=[["first","איפה הרגשתי שינוי בפעם הראשונה?"],["sharp","היה רגע שהשינוי הרגיש חד מדי? איפה?"],["lost","היה רגע של ״איך הגעתי לפה״? מתי?"]];
+const START=STAGES.map((s,i)=>STAGES.slice(0,i).reduce((a,x)=>a+x[1]*60,0)); /* seconds where each stage begins */
+const QS=[["first","איפה הרגשתי שינוי בפעם הראשונה?","למשל: בשלב 2, כשהמסנן התחיל להיפתח"],["sharp","היה רגע שהשינוי הרגיש חד מדי? איפה?","למשל: התהודה עלתה מהר מדי"],["lost","היה רגע של ״איך הגעתי לפה״? מתי?","למשל: באמצע הנשימה, פתאום הכל היה אחר"]];
 
 /* ---------- state ---------- */
 const KEY="journey1",$=s=>document.querySelector(s);
 let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!st||!DEV[st.dev])st={dev:"crave",tab:"prep",done:{},a:{},cur:0};
-st.done=st.done||{};st.a=st.a||{};
+st.done=st.done||{};st.a=st.a||{};if(!(st.cur>=0&&st.cur<STAGES.length))st.cur=0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const mmss=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 
 /* ---------- drawing ---------- */
 function drawStrip(){
   document.querySelectorAll("[data-dev]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.dev===st.dev));
   document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("done",!!st.done[b.dataset.v]));
-  document.querySelectorAll("[data-ok]").forEach(b=>{const on=!!st.done[b.dataset.ok];b.classList.toggle("on",on);b.textContent=on?"✓ נעשה":"✓ עשיתי"});
+  document.querySelectorAll("[data-ok]").forEach(b=>{const on=!!st.done[b.dataset.ok];b.classList.toggle("on",on);b.textContent=on?b.dataset.on:b.dataset.off});
 }
 function drawPrep(){
   const d=DEV[st.dev];
@@ -135,30 +151,39 @@ function drawPrep(){
 <div class="role"><b>🧱 עוגן</b><span>האימפקט: קיק ישר, ארבע לתיבה. לא נוגעים בו.</span></div>
 <div class="role"><b>🧱 עוגן</b><span>הוולקה בס: תו אחד חוזר. לא נוגעים בו.</span></div>
 <div class="role mv"><b>🌊 המסע</b><span>${d.e} ${d.n}: כאן קורה הכל.</span></div>
+<p class="back">כולם בקצב של האימפקט. הקצב עצמו לא משנה: גם איטי עובד.</p>
 </div>
-<div class="box"><strong class="h">🎯 שלא יתנגש בבס</strong>מכוונים את ${d.n} לאותו תו של הבס, אוקטבה או שתיים מעליו. הבס לוקח את הנמוכים, ${d.n} את האמצע.</div>
-<div class="box"><strong class="h">🏁 נקודת התחלה</strong>${K(d.start)}</div>
-<div class="box hear"><strong class="h">📏 הכללים</strong><ul class="rules">
+<div class="box"><strong class="h">🏁 נקודת התחלה</strong><ul class="list">${d.start.map(x=>`<li>${K(x)}</li>`).join("")}</ul></div>
+<div class="box"><strong class="h">🎯 שלא יתנגש בבס</strong>${K(d.tune)}
+<p class="back">💡 טריק אוזן: כששני צלילים כמעט באותו תו, שומעים ״וואו־וואו־וואו״ איטי. מסובבים עד שהוא נעלם, וזה אותו תו בדיוק.</p></div>
+<div class="box hear"><strong class="h">📏 הכללים</strong><ul class="list">
 <li>לא מוסיפים תווים או צלילים.</li><li>ידית אחת בכל פעם.</li><li>כל שינוי לאט יותר ממה שנראה לך.</li><li>לא עוצרים את הלופ.</li></ul></div>
+<div class="box"><strong class="h">🔴 מקליטים</strong>טלפון מקליט מההתחלה עד הסוף. קשה לשמוע שינוי איטי תוך כדי נגינה, ובהקלטה שומעים הכל.</div>
+<div class="links"><a class="ghost" href="${d.href}#find">📍 איפה הכפתורים: הלוח של ${d.n}</a></div>
 <p class="back">השעות הן נקודת פתיחה, לא נבדקו על המכשיר. מה שנשמע טוב, הוא הנכון.</p>`;
 }
-function stageAt(el){let a=0;for(let i=0;i<STAGES.length;i++){a+=STAGES[i][1]*60;if(el<a)return i}return STAGES.length-1}
-function drawGo(){
-  const d=DEV[st.dev],i=st.cur,s=STAGES[i];
-  $("#go").innerHTML=`<div class="now">
+const stageAt=el=>{let i=0;while(i+1<STAGES.length&&el>=START[i+1])i++;return i};
+function drawGo(pulse){
+  const d=DEV[st.dev],i=st.cur,s=STAGES[i],steps=d.st[i];
+  $("#go").innerHTML=`${ended?`<div class="box endbox"><strong class="h">✓ נחתת</strong>עכשיו מקשיבים להקלטה, ועונים על שלוש שאלות.<div class="rowbtn"><button id="toafter">👂 לשאלות</button></div></div>`:""}
+<div class="now${pulse?" pulse":""}">
 <div class="top"><h2>${i+1}. ${s[0]}</h2><span class="m">${s[1]} דק׳</span></div>
-<ol>${d.st[i].map(x=>`<li>${K(x)}</li>`).join("")}</ol>
-<p class="why">💡 ${s[3]}</p></div>
+<ol class="do${steps.length<2?" one":""}">${steps.map(x=>`<li>${K(x)}</li>`).join("")}</ol>
+<p class="why">💡 ${s[3]}</p>
+<p class="next" id="next"></p></div>
 ${i===3?`<p class="back">מרגיש מסובך בהתחלה? מדלגים על השלב הזה, ונשארים עם שלב 3 עוד שתי דקות.</p>`:""}
-<ol class="stages">${STAGES.map((x,j)=>`<li data-i="${j}" class="${j===i?"cur":j<i&&run?"past":""}"><span class="m">${x[1]} דק׳</span><b>${x[0]}</b><span>${x[2]}</span></li>`).join("")}</ol>
+<ol class="stages">${STAGES.map((x,j)=>`<li data-i="${j}" class="${j===i?"cur":run&&j<i?"past":""}"><span class="m">${x[1]} דק׳</span><b>${x[0]}</b><span>${x[2]}</span></li>`).join("")}</ol>
+<p class="back">${run?"נגיעה בשלב קופצת אליו, והטיימר ממשיך משם.":"נגיעה בשלב: מתחילים ממנו."}</p>
 <div class="box"><strong class="h">↩ חזרה לבסיס</strong>${K(d.reset)}</div>`;
-  document.querySelectorAll(".stages li").forEach(li=>li.onclick=()=>{if(run)return;st.cur=+li.dataset.i;save();drawGo()});
+  document.querySelectorAll(".stages li").forEach(li=>li.onclick=()=>jump(+li.dataset.i));
+  const ta=$("#toafter");if(ta)ta.onclick=()=>go("after");
+  showTime();
 }
 function drawAfter(){
   $("#after").innerHTML=`<span class="tag">אחרי המסע</span>
-<h2>מקליטים, ומקשיבים</h2>
-<div class="box"><strong class="h">🔴 בפעם הבאה</strong>מקליטים בטלפון את כל ${TOTAL} הדקות. קשה לשמוע שינוי איטי תוך כדי נגינה, הרבה יותר קל אחר כך.</div>
-${QS.map(q=>`<div class="q"><label for="q-${q[0]}">${q[1]}</label><textarea id="q-${q[0]}" data-q="${q[0]}"></textarea></div>`).join("")}
+<h2>מקשיבים להקלטה</h2>
+<p class="lead">כל ${TOTAL} הדקות, בלי לדלג. מחפשים את הרגעים, לא את הצלילים.</p>
+${QS.map(q=>`<div class="q"><label for="q-${q[0]}">${q[1]}</label><textarea id="q-${q[0]}" data-q="${q[0]}" placeholder="${q[2]}"></textarea></div>`).join("")}
 <p class="saved" id="saved" role="status"></p>
 <button class="copy" id="copy">📋 להעתיק את התשובות לקלוד</button>
 <p class="back">שינוי שהרגיש חד מדי? בפעם הבאה אותו שינוי, לאט פי שניים.</p>`;
@@ -173,21 +198,36 @@ ${QS.map(q=>`<div class="q"><label for="q-${q[0]}">${q[1]}</label><textarea id="
 function fallback(txt,ok){const a=document.createElement("textarea");a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){}a.remove()}
 function drawAll(){drawStrip();drawPrep();drawGo();drawAfter()}
 
-/* ---------- timer: counted from the clock, moves the current stage by itself ---------- */
-let tick=null,run=false,lock=null;
+/* ---------- timer: counted from the clock (a sleeping tab does not drift), moves the stage by itself ---------- */
+let tick=null,run=false,ended=false,t0=0;
 const tb=$("#timer");
-function stopTimer(){clearInterval(tick);tick=null;run=false;if(lock){try{lock.release()}catch(e){}lock=null}
-  tb.className="timer";tb.textContent="▶ "+TOTAL+":00"}
-tb.onclick=()=>{
-  if(run||tb.classList.contains("end")){stopTimer();drawGo();return}
-  let off=0;for(let j=0;j<st.cur;j++)off+=STAGES[j][1]*60;
-  run=true;const t0=Date.now()-off*1000;tb.classList.add("run");
-  if(navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>{if(run)lock=l;else l.release()}).catch(()=>{});
-  const show=()=>{const el=Math.floor((Date.now()-t0)/1000),s=TOTAL*60-el;
-    if(s<=0){stopTimer();tb.className="timer end";tb.textContent="✓ נחתת";st.cur=0;save();drawGo();return}
-    tb.textContent="⏱ "+Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
-    const i=stageAt(el);if(i!==st.cur){st.cur=i;save();drawGo()}};
-  show();drawGo();tick=setInterval(show,500)};
+const elapsed=()=>Math.floor((Date.now()-t0)/1000);
+function showTime(){
+  const nx=$("#next");
+  if(!run){tb.className=ended?"timer end":"timer";
+    tb.textContent=ended?"↺ שוב":st.cur?"▶ משלב "+(st.cur+1)+" · "+mmss(TOTAL*60-START[st.cur]):"▶ "+mmss(TOTAL*60);
+    if(nx)nx.textContent="";return}
+  const el=elapsed(),left=TOTAL*60-el;
+  tb.textContent="⏱ "+mmss(Math.max(0,left));
+  if(nx){const i=st.cur;nx.textContent=i+1<STAGES.length?"הבא: "+STAGES[i+1][0]+" · בעוד "+mmss(START[i+1]-el):"השלב האחרון · עוד "+mmss(Math.max(0,left))}
+}
+function stopTimer(){clearInterval(tick);tick=null;run=false}
+function startAt(i){ended=false;run=true;st.cur=i;save();t0=Date.now()-START[i]*1000;tb.className="timer run";
+  clearInterval(tick);tick=setInterval(step,500);drawGo(true)}
+function step(){
+  const el=elapsed();
+  if(el>=TOTAL*60){stopTimer();ended=true;st.cur=0;save();drawGo();return}
+  const i=stageAt(el);if(i!==st.cur){st.cur=i;save();drawGo(true)}else showTime();
+}
+function jump(i){if(run){startAt(i);return}ended=false;st.cur=i;save();drawGo()}
+tb.onclick=()=>{if(run){stopTimer();drawGo();return}startAt(ended?0:st.cur)};
+
+/* ---------- the screen stays on while the page is open (both hands are on the instruments), as on the device pages ---------- */
+(()=>{if(!("wakeLock" in navigator))return;let lock=null,busy=false;
+  const ask=()=>{if(lock||busy||document.visibilityState!=="visible")return;busy=true;
+    navigator.wakeLock.request("screen").then(l=>{busy=false;lock=l;l.addEventListener("release",()=>{lock=null})}).catch(()=>{busy=false})};
+  ask();document.addEventListener("visibilitychange",ask);
+  document.addEventListener("pointerdown",ask,{passive:true})})();
 
 /* ---------- buttons ---------- */
 document.querySelectorAll("[data-dev]").forEach(b=>b.onclick=()=>{st.dev=b.dataset.dev;save();drawAll()});
@@ -197,8 +237,8 @@ function go(v){st.tab=v;save();
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v))}
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>go(b.dataset.v));
 
-stopTimer();drawAll();go(/^(prep|go|after)$/.test(st.tab)?st.tab:"prep");
-window.JOURNEY_TEST={st:()=>st,DEV:DEV,STAGES:STAGES};
+drawAll();go(/^(prep|go|after)$/.test(st.tab)?st.tab:"prep");
+window.JOURNEY_TEST={st:()=>st,DEV:DEV,STAGES:STAGES,skip:s=>{t0-=s*1000;step()}};
 </script>
 </body>
 </html>
