@@ -595,7 +595,7 @@ def hub(totals, mtotal, vbtotal=0, devmaps=None, ntotal=0):
 <a class="dbtn volca" href="vb.html" data-k="vbd"><span class="e" aria-hidden="true">🎛️</span><b>הוולקה בס</b><small>בס של שלושה מתנדים</small></a>
 <a class="dbtn crave" href="crave.html" data-k="crave2"><span class="e" aria-hidden="true">🧡</span><b>הקרייב</b><small>קול אחד שמנגן קווים</small></a>
 <a class="dbtn edge" href="edge.html" data-k="edge2"><span class="e" aria-hidden="true">💗</span><b>האדג׳</b><small>תופים מסינתזה</small></a>
-<a class="dbtn impact" href="impact.html" data-k="impact1"><span class="e" aria-hidden="true">💥</span><b>האימפקט</b><small>עשרה תופים אנלוגיים · לפני שהגיע</small></a>
+<a class="dbtn impact" href="impact.html" data-k="impact1"><span class="e" aria-hidden="true">💥</span><b>האימפקט</b><small>עשרה תופים אנלוגיים</small></a>
 <a class="dbtn b1" href="b1.html" data-k="b1d"><span class="e" aria-hidden="true">🧪</span><b>הדונר</b><small>בס אסיד · חדש</small></a>
 </nav>
 <a class="wkbtn" href="week.html" id="wkbtn"><span class="e" aria-hidden="true">📅</span><span class="t"><b>האימון השבועי</b><small id="wkbtn-t">כלי אחד, זוג, וסט מוקלט</small></span><span class="go" aria-hidden="true">←</span></a>
