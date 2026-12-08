@@ -91,6 +91,10 @@ const LINE=[2,2,9,2,0,2,6,2,2,0,9,2,2,2,5,6],ACC=[3,11],SLD=[6,14];
 const STRIP=marks=>'<div class="strip">'+LINE.map((k,i)=>{const n=i+1,a=marks&&ACC.includes(n),l=marks&&SLD.includes(n);
   return '<div class="c'+(k?"":" rest")+(a?" acc":"")+(l?" sl":"")+'"><div class="st">'+n+'</div><div class="kk">'+(k||"—")+'</div><div class="nn">'+(k?NOTE[k-1]:"שקט")+'</div></div>'}).join("")+'</div>';
 const L=[
+ /* the first card: only the five buttons that play and record a line (Raz, 2026-12-09: everything else waits until he asks) */
+ {t:"5 הלחצנים שצריך",b:"עם החמישה האלה מנגנים ומקליטים קו אסיד. כל השאר מחכה.",ids:["play","rec","clear","accent","slide"],
+  tr:["{play}: מנגן ועוצר.","{rec}: מקליטים. נוגעים בקלידים, תו אחרי תו.","{clear}: בהקלטה, לחיצה קצרה היא שקט.","{accent}: אחרי תו, מדגיש אותו.","{slide}: אחרי תו, גולש לתו הבא."],
+  hear:"השם כתוב מתחת ללחצן. לחצת ולא קרה כלום? כנראה לחצת על השכן.",hearT:"💡 לזכור"},
  {t:"השם כתוב מתחת לכפתור",b:"זה הדבר הראשון לדעת במכשיר הזה. כל שם שייך לכפתור שמעליו, לא לזה שמתחתיו.",ids:["tap","play","rec","pattern","save","clear"],
   tr:["מצא את המילה [PLAY/STOP].","הלחצן שלה הוא זה שמעליה, {play}."],hear:"אם לחצת ושום דבר לא קרה, כנראה לחצת על השכן.",hearT:"💡 לזכור"},
  {t:"מה יש לך ביד",b:"בס אחד של אסיד, ברוח ה־303, עם סיקוונסר של 16 צעדים ו־128 מקומות לפאטרנים. למעלה הצליל, למטה הקלידים, מימין הלחצנים.",all:1,
