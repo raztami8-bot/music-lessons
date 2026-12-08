@@ -28,7 +28,9 @@ class B1Panel(Panel):
                     f'<text x="{x}" y="{y + 25}" class="l" style="font-size:10px">{html.escape(label)}</text></g>')
         if k == "key":
             s = op + f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="6" fill="#17181b" stroke="#6d7c90" stroke-width="3"/>'
-            s += f'<text x="{x + w / 2}" y="{y + h - 10}" class="p" style="fill:#77808c">{html.escape(label)}</text>'
+            nm, hi = heb(label)
+            s += (f'<text x="{x + w / 2}" y="{y + h - 26}" class="p" style="fill:#c9d0d8;font-size:13px">{nm}</text>'
+                  f'<text x="{x + w / 2}" y="{y + h - 10}" class="p" style="fill:#77808c;font-size:9px">{hi}</text>')
             if extra["num"]:
                 s += f'<text x="{x + w / 2}" y="{y + h + 17}" class="b">{extra["num"]}</text>'
             return s + "</g>"
@@ -60,6 +62,15 @@ for id, x, y, t in (("pitch", 472, 70, "PITCH"), ("cutoff", 536, 70, "CUT OFF"),
 P.knob("master", 898, 112, 36, "MASTER", show=False)
 
 WHITE = "B1 C2 D2 E2 F2 G2 A2 B2 C3 D3 E3 F3 G3 A3 B3 C4".split()
+# Raz knows the notes as do re mi, with a height word (2026-12-09). Key 9 is the middle do.
+SOL = {"C": "דו", "D": "רה", "E": "מי", "F": "פה", "G": "סול", "A": "לה", "B": "סי"}
+HIGH = {"1": "נמוך מאוד", "2": "נמוך", "3": "אמצעי", "4": "גבוה"}
+
+
+def heb(n):
+    """"C#2" -> ("דו#", "נמוך")"""
+    return SOL[n[0]] + ("#" if "#" in n else ""), HIGH[n[-1]]
+
 for i, n in enumerate(WHITE):
     P.key(f"s{i + 1}", 34 + i * 47, 366, 39, 100, n, num=str(i + 1))
 BLACK = [(2, "C#2"), (3, "D#2"), (5, "F#2"), (6, "G#2"), (7, "A#2"), (9, "C#3"), (10, "D#3"), (12, "F#3"), (13, "G#3"), (14, "A#3")]
@@ -120,9 +131,9 @@ P.INFO.update({
     "midiout": "יציאת מידי.", "usb": "למחשב: עדכון ומידי.", "dc": "חשמל, 9 וולט.", "power": "הדלקה וכיבוי.",
 })
 for i in range(16):
-    P.INFO[f"s{i + 1}"] = f"קליד {i + 1}, התו {WHITE[i]}. בעריכה: צעד {i + 1}."
+    P.INFO[f"s{i + 1}"] = f"קליד {i + 1}, התו {' '.join(heb(WHITE[i]))}. בעריכה: צעד {i + 1}."
 for k, (_, n) in enumerate(BLACK):
-    P.INFO[f"k{k + 1}"] = f"התו {n}."
+    P.INFO[f"k{k + 1}"] = f"התו {' '.join(heb(n))}."
 P.AREAS = [
     ["הצליל", ["wave", "pitch", "cutoff", "reso", "depth", "decay", "accamt", "master"]],
     ["עיוות והד", ["sat", "drive", "tone", "delay", "level", "time", "feedback"]],

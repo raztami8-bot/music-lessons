@@ -16,7 +16,7 @@
 bdi.kn{white-space:nowrap}
 .strip{direction:ltr;display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:10px 0}
 .strip .c{position:relative;background:#17181b;border:2px solid #6d7c90;border-radius:7px;text-align:center;padding:2px 0 4px;line-height:1.15}
-.strip .st{font-size:10px;color:#8a929c}.strip .kk{font-size:22px;font-weight:700;color:#fff}.strip .nn{font-size:11px;color:#a9d47a}
+.strip .st{font-size:10px;color:#8a929c}.strip .kk{font-size:22px;font-weight:700;color:#fff}.strip .nn{font-size:13px;color:#a9d47a;line-height:1.05}.strip .nn small{font-size:9px;color:#8a929c}
 .strip .rest{opacity:.4}.strip .rest .nn{color:#8a929c}
 .strip .acc{border-color:#ff9f1c;background:#3d2707}
 .strip .sl::after{content:"↷";position:absolute;right:-11px;top:20px;font-size:17px;font-weight:700;color:#5cc8ff;z-index:1}</style>
@@ -78,8 +78,8 @@ const HE={
  pattern:["בחירת פאטרן","לחצן"],save:["שמירה","לחצן"],clear:["שתיקה / ניקוי","לחצן"],gate:["אורך התו","לחצן"],accent:["הדגשה","לחצן"],ratchet:["חזרות בצעד","לחצן"],
  slide:["גלישה","לחצן"],arp:["ארפג׳יו","לחצן"],hold:["החזקה","לחצן"],
  main:["יציאה למיקסר","שקע"],midiin:["כניסת מידי","שקע"],midiout:["יציאת מידי","שקע"],usb:["למחשב","שקע"],dc:["חשמל","שקע"],power:["הדלקה","מתג"]};
-/* the note of each lower key, as in the drawing: key 9 is C3 */
-const NOTE="B1 C2 D2 E2 F2 G2 A2 B2 C3 D3 E3 F3 G3 A3 B3 C4".split(" ");
+/* the note of each lower key, as in the drawing, in do re mi with a height word (Raz, 2026-12-09): key 9 is the middle do */
+const NOTE="סי נמוך מאוד,דו נמוך,רה נמוך,מי נמוך,פה נמוך,סול נמוך,לה נמוך,סי נמוך,דו אמצעי,רה אמצעי,מי אמצעי,פה אמצעי,סול אמצעי,לה אמצעי,סי אמצעי,דו גבוה".split(",");
 const K=i=>i+" ("+NOTE[i-1]+")";
 /* in running text: isolated, so a list of keys keeps its order inside the Hebrew */
 const KB=i=>"<bdi class=\"kn\">"+K(i)+"</bdi>",NB=i=>"<bdi class=\"kn\">("+NOTE[i-1]+")</bdi>";
@@ -89,7 +89,7 @@ for(let i=1;i<=10;i++)HE["k"+i]=["קליד עליון","קליד"];
    marks:true colours the accent steps and shows the slide arrows (Raz, 2026-12-09: a wall of numbers is hard to read by the device) */
 const LINE=[2,2,9,2,0,2,6,2,2,0,9,2,2,2,5,6],ACC=[3,11],SLD=[6,14];
 const STRIP=marks=>'<div class="strip">'+LINE.map((k,i)=>{const n=i+1,a=marks&&ACC.includes(n),l=marks&&SLD.includes(n);
-  return '<div class="c'+(k?"":" rest")+(a?" acc":"")+(l?" sl":"")+'"><div class="st">'+n+'</div><div class="kk">'+(k||"—")+'</div><div class="nn">'+(k?NOTE[k-1]:"שקט")+'</div></div>'}).join("")+'</div>';
+  return '<div class="c'+(k?"":" rest")+(a?" acc":"")+(l?" sl":"")+'"><div class="st">'+n+'</div><div class="kk">'+(k||"—")+'</div><div class="nn">'+(k?NOTE[k-1].replace(" ","<br><small>")+"</small>":"שקט")+'</div></div>'}).join("")+'</div>';
 const L=[
  /* the first card: only the five buttons that play and record a line (Raz, 2026-12-09: everything else waits until he asks) */
  {t:"5 הלחצנים שצריך",b:"עם החמישה האלה מנגנים ומקליטים קו אסיד. כל השאר מחכה.",ids:["play","rec","clear","accent","slide"],
@@ -224,7 +224,7 @@ window.DOORS={
    {t:"עיוות והד",y:[112,212],x:[376,832],ids:E.areas[1][1],intro:"שני מתגים, ולכל אחד הכפתורים שלו."},
    {t:"לחצנים",y:[218,534],x:[780,992],ids:E.areas[3][1],intro:"השם של כל לחצן כתוב מתחתיו."},
    {t:"קלידים 1-8",y:[236,492],x:[24,412],ids:["s1","k1"],intro:"שמות התווים מופיעים רק בציור, לא על המכשיר."},
-   {t:"קלידים 9-16",y:[236,492],x:[406,790],ids:[],intro:"קליד 9 <bdi>(C3)</bdi> הוא הדו האמצעי: אליו חוזרים כשמזיזים את הקו."},
+   {t:"קלידים 9-16",y:[236,492],x:[406,790],ids:[],intro:"קליד 9 הוא הדו האמצעי: אליו חוזרים כשמזיזים את הקו."},
    {t:"שקעים",y:[30,190],x:[226,364],ids:E.areas[2][1],intro:"מלפנים, משמאל."},
    {t:"מאחור",y:[540,642],x:[20,480],ids:E.areas[5][1],intro:"הסדר בציור לא כמו על המכשיר."}]},
   {id:"combo",tab:"⌨️ צירופים",deep:COMBO},
@@ -234,7 +234,7 @@ window.DOORS={
   {id:"fix",tab:"🛠 לא מנגן?",hint:"לפי הסדר, אחד בכל פעם.",rows:FIX}],
  deep:{cards:DEEP},
  rowKey:id=>/^s\d+$/.test(id)?"s1":/^k\d+$/.test(id)?"k1":id,
- rowText:{s1:{name:"1-16",he:"16 הקלידים התחתונים",info:"מנגנים תווים, וגם 16 הצעדים: בנגינה הנורה רצה עליהם. REC/EDIT מוחזק ונגיעה: עורכים את הצעד. בנגינה, לחיצה על קליד מזיזה את כל הקו, וקליד 9 <bdi>(C3)</bdi> מחזיר."},
+ rowText:{s1:{name:"1-16",he:"16 הקלידים התחתונים",info:"מנגנים תווים, וגם 16 הצעדים: בנגינה הנורה רצה עליהם. REC/EDIT מוחזק ונגיעה: עורכים את הצעד. בנגינה, לחיצה על קליד מזיזה את כל הקו, וקליד 9 (דו אמצעי) מחזיר."},
           k1:{name:"♯",he:"10 הקלידים העליונים",info:"חצאי הטונים, כמו השחורים בפסנתר. בהדלקה, ארבעה מהם בוחרים את מקור השעון: ראה ״⌨️ צירופים״."}},
  cats:[["all","הכל"],["sound","🔊 צליל"],["line","🎼 קו"],["live","⚡ לייב"],["free","🌀 חופשי"]],
  catName:{sound:"🔊 צליל",line:"🎼 קו",live:"⚡ לייב",free:"🌀 חופשי"},
