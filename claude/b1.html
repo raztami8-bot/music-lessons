@@ -13,7 +13,13 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Secular+One&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <link rel="stylesheet" href="doors.css?v=8">
 <style>:root{--magenta:#5f8f14;--magenta-soft:#202c10;--board:#8d8b89;--chipline:#48691a;--chipfg:#e6f8c6}
-bdi.kn{white-space:nowrap}</style>
+bdi.kn{white-space:nowrap}
+.strip{direction:ltr;display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:10px 0}
+.strip .c{position:relative;background:#17181b;border:2px solid #6d7c90;border-radius:7px;text-align:center;padding:2px 0 4px;line-height:1.15}
+.strip .st{font-size:10px;color:#8a929c}.strip .kk{font-size:22px;font-weight:700;color:#fff}.strip .nn{font-size:11px;color:#a9d47a}
+.strip .rest{opacity:.4}.strip .rest .nn{color:#8a929c}
+.strip .acc{border-color:#ff9f1c;background:#3d2707}
+.strip .sl::after{content:"↷";position:absolute;right:-11px;top:20px;font-size:17px;font-weight:700;color:#5cc8ff;z-index:1}</style>
 </head>
 <body>
 
@@ -79,7 +85,11 @@ const K=i=>i+" ("+NOTE[i-1]+")";
 const KB=i=>"<bdi class=\"kn\">"+K(i)+"</bdi>",NB=i=>"<bdi class=\"kn\">("+NOTE[i-1]+")</bdi>";
 for(let i=1;i<=16;i++)HE["s"+i]=["קליד "+K(i),"קליד"];
 for(let i=1;i<=10;i++)HE["k"+i]=["קליד עליון","קליד"];
-const LINE4=[[1,[2,2,9,2]],[5,[0,2,6,2]],[9,[2,0,9,2]],[13,[2,2,5,6]]].map(([a,r])=>"צעדים "+a+" עד "+(a+3)+": "+r.map(i=>i?KB(i):"●").join(", ")+".");
+/* the acid line as a strip of 16 steps, left to right like the keys: big = key, small = note, — = rest.
+   marks:true colours the accent steps and shows the slide arrows (Raz, 2026-12-09: a wall of numbers is hard to read by the device) */
+const LINE=[2,2,9,2,0,2,6,2,2,0,9,2,2,2,5,6],ACC=[3,11],SLD=[6,14];
+const STRIP=marks=>'<div class="strip">'+LINE.map((k,i)=>{const n=i+1,a=marks&&ACC.includes(n),l=marks&&SLD.includes(n);
+  return '<div class="c'+(k?"":" rest")+(a?" acc":"")+(l?" sl":"")+'"><div class="st">'+n+'</div><div class="kk">'+(k||"—")+'</div><div class="nn">'+(k?NOTE[k-1]:"שקט")+'</div></div>'}).join("")+'</div>';
 const L=[
  {t:"השם כתוב מתחת לכפתור",b:"זה הדבר הראשון לדעת במכשיר הזה. כל שם שייך לכפתור שמעליו, לא לזה שמתחתיו.",ids:["tap","play","rec","pattern","save","clear"],
   tr:["מצא את המילה [PLAY/STOP].","הלחצן שלה הוא זה שמעליה, {play}."],hear:"אם לחצת ושום דבר לא קרה, כנראה לחצת על השכן.",hearT:"💡 לזכור"},
@@ -119,7 +129,7 @@ const COMBO=[
  ["איפוס, בלי למחוק פאטרנים","מכבים, ומדליקים תוך כדי החזקת 1, 2, 3, 4 יחד. לא 13, 14, 16: אלה מוחקים הכל."]
 ];
 const REC=[
- ["קו אסיד","{rec}, ומחזיקים {clear} שתי שניות.<br>"+LINE4.join("<br>")+"<br>המספרים הם קלידים, ובסוגריים התו. ● הוא לחיצה קצרה על {clear}.<br>אחרי התו בצעדים 3 ו־11: {accent}. אחרי התו בצעדים 6 ו־14: {slide}."],
+ ["קו אסיד","{rec}, ומחזיקים {clear} שתי שניות. אז לוחצים לפי הסדר:"+STRIP(true)+"<p>— = לחיצה קצרה על {clear}.<br>כתום: אחרי התו, {accent}.<br>↷: אחרי התו, {slide}."],
  ["תו אחד, הכל בצליל","16 פעמים קליד "+KB(2)+". הדגשות בצעדים 4, 7, 12, 15. את המנגינה עושה {cutoff}."],
  ["אסיד נושך","{cutoff} לשעה 9. {reso} לשעה 3. {depth} לשעה 2. {decay} לשעה 9. {accamt} לשעה 4."],
  ["אסיד נוזל","{decay} לשעה 2. {depth} לשעה 12. {reso} לשעה 1. {cutoff} לשעה 10. הרבה גלישות."],
@@ -154,8 +164,8 @@ const M=[
  {c:"sound",t:"מסור מול ריבוע",d:["{wave} למעלה, {wave} למטה.","על מי {reso} נשמע חזק יותר?"],ids:["wave","reso"],from:P},
  {c:"sound",t:"עיוות לפני צרחה",d:["{sat} על ON, {drive} לשעה 1.","עכשיו {cutoff}. ואז {tone}."],ids:["sat","drive","tone","cutoff"],set:H({drive:1}),from:P,back:"{sat} על OFF."},
  {c:"sound",t:"הד לפי הקצב",d:["{delay} על ON.","{time} לאט, עד שההד נופל בדיוק בין התווים."],ids:["delay","time","level"],from:P,back:"{delay} על OFF."},
- {c:"line",t:"קו האסיד",d:["{rec}, ומחזיקים {clear} שתי שניות.","עכשיו מקלידים. מספר הוא קליד, ובסוגריים התו. ● הוא לחיצה קצרה על {clear}."].concat(LINE4,["{play}."]),ids:["rec","clear","play","s2","s9","s5","s6"],from:"עצור",min:4},
- {c:"line",t:"להוסיף לו חיים",d:["החזק {rec} + {s3}, ואז {accent}. אותו דבר ב־{s11}.","החזק {rec} + {s6}, ואז {slide}. אותו דבר ב־{s14}.","{rec} ליציאה."],ids:["rec","accent","slide","s3","s6"],from:"קו האסיד",min:3},
+ {c:"line",t:"קו האסיד",d:["{rec}, ומחזיקים {clear} שתי שניות.","לוחצים על הקלידים לפי הסדר. — = לחיצה קצרה על {clear}."+STRIP(false),"{play}."],ids:["rec","clear","play","s2","s9","s5","s6"],from:"עצור",min:4},
+ {c:"line",t:"להוסיף לו חיים",d:["הכתומים מקבלים הדגשה, ↷ גלישה:"+STRIP(true),"החזק {rec} + {s3}, ואז {accent}. אותו דבר ב־{s11}.","החזק {rec} + {s6}, ואז {slide}. אותו דבר ב־{s14}.","{rec} ליציאה."],ids:["rec","accent","slide","s3","s6"],from:"קו האסיד",min:3},
  {c:"line",t:"שלושה תווים בלבד",d:["הקלט 16 צעדים רק מקלידים "+KB(2)+", "+KB(5)+" ו־"+KB(9)+".","לפחות ארבע שתיקות."],ids:["rec","clear","s2","s5","s9"],from:"עצור",min:3},
  {c:"line",t:"מכונה ממציאה, אתה בוחר",d:["בנגינה: {play} + {clear}, ואז {play} + {rec}.","לא אהבת? שוב. אהבת? {save}, מקום פנוי, {save}."],ids:["play","clear","rec","save"],from:P,back:"לא קורה כלום? הצירוף תלוי בגרסה: 🔎 לשלוף, ״צירופים״, ״איזו גרסה יש לי״."},
  {c:"line",t:"קו של 12",d:["בנגינה: {play} + {s12}.","מול ביט של 16 הוא נוחת כל פעם במקום אחר."],ids:["play","s12"],from:P,back:"{play} + {s16}. לא קורה כלום? תלוי בגרסה: 🔎 לשלוף, ״צירופים״."},
