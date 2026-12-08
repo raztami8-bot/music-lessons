@@ -14,6 +14,8 @@ class B1Panel(Panel):
             return x - 27, y - 18, 54, 48
         if k == "key":
             return x - 2, y - 2, w + 4, h + (22 if extra["num"] else 4)
+        if k == "sw":
+            return x - 30, y - 42, 60, 70
         return super().hitbox(id)
 
     def draw(self, id, on):
@@ -30,6 +32,8 @@ class B1Panel(Panel):
             if extra["num"]:
                 s += f'<text x="{x + w / 2}" y="{y + h + 17}" class="b">{extra["num"]}</text>'
             return s + "</g>"
+        if k == "btn":
+            return super().draw(id, on).replace('class="l s"', 'class="l" style="font-size:9.5px"')
         return super().draw(id, on)
 
 
@@ -65,10 +69,10 @@ for k, (i, n) in enumerate(BLACK):
 P.raw('<rect x="808" y="226" width="172" height="52" rx="6" fill="#101012"/><text x="894" y="265" '
       'style="font-family:IBM Plex Mono,monospace;font-size:34px;font-weight:600;fill:#8fa8ff">1</text>')
 GRID = [("down", "▼"), ("oct", "OCT"), ("up", "▲"), ("tap", "TEMPO TAP"), ("play", "PLAY/STOP "), ("rec", "REC/EDIT"),
-        ("pattern", "PATTERN"), ("save", "SAVE"), ("clear", "CLEAR/REST"), ("gate", "GATE LEN."), ("accent", "ACCENT"), ("ratchet", "RATCHET"),
+        ("pattern", "PATTERN"), ("save", "SAVE"), ("clear", "CLEAR/REST"), ("gate", "GATE LENGTH"), ("accent", "ACCENT"), ("ratchet", "RATCHET"),
         ("slide", "SLIDE"), ("arp", "ARP"), ("hold", "HOLD")]
 for i, (id, t) in enumerate(GRID):
-    P.btn(id, 800 + (i % 3) * 66, 292 + (i // 3) * 46, 50, 20, t, tone="#17181b")
+    P.btn(id, 794 + (i % 3) * 69, 292 + (i // 3) * 46, 50, 20, t, tone="#17181b")
 
 P.raw('<rect x="8" y="540" width="984" height="102" rx="12" fill="#2d2d2f"/>')
 P.text(962, 560, "מאחור · הסדר כאן לא כמו על המכשיר", "p", "text-anchor:end")
@@ -77,6 +81,8 @@ for i, (id, t) in enumerate((("main", "MAIN OUT"), ("midiin", "MIDI IN"), ("midi
 
 P.NAMES.update({"sat": "SATURATION", "delay": "DELAY", "accamt": "ACCENT (KNOB)", "gate": "GATE LENGTH", "play": "PLAY/STOP",
                 "phones": "🎧", "up": "▲", "down": "▼"})
+for k in range(10):
+    P.NAMES[f"k{k + 1}"] = f"עליון {k + 1}"
 for i in range(16):
     P.NAMES[f"s{i + 1}"] = str(i + 1)
 P.INFO.update({
@@ -103,9 +109,9 @@ P.INFO.update({
     "pattern": "בחירת פאטרן: לחיצה אחת, ואז החצים, 1 עד 128. החזקה שתי שניות: חוזר לפאטרן השמור. לחיצה כפולה: מצב שיר.",
     "save": "שמירה: SAVE, ושוב SAVE. ביניהם החצים בוחרים מקום אחר.",
     "clear": "בהקלטה: שתיקה. בהקלטה, החזקה שתי שניות: מנקה את הפאטרן. בנגינה, החזקה: משתיק לרגע.",
-    "gate": "אורך התו, 0 עד 8. 0 שתיקה, 8 מתחבר לצעד הבא.",
+    "gate": "אורך התו, 0 עד 8. 0 שתיקה, 8 מתחבר לצעד הבא. לוחצים, משנים בחצים, ולוחצים שוב ליציאה.",
     "accent": "הדגשה לצעד שהרגע הקלטת. בנגינה, החזקה: הכל מודגש.",
-    "ratchet": "כמה פעמים הצעד חוזר, 1 עד 4.",
+    "ratchet": "כמה פעמים הצעד חוזר, 1 עד 4. לוחצים, משנים בחצים, ולוחצים שוב ליציאה. לא עובד עם גלישה או אורך 8.",
     "slide": "גלישה מהצעד שהרגע הקלטת אל הבא. בנגינה, החזקה: הכל גולש.",
     "arp": "ארפג׳יו: מחזיקים כמה קלידים, והוא מנגן אותם בתור. שוב: יציאה.",
     "hold": "בארפג׳יו: ממשיך גם כשעוזבים. בנגינה, החזקה: הצעד הנוכחי חוזר.",
