@@ -25,8 +25,16 @@
 .devhead .dv{width:2.3em;height:2.3em;font-size:1.25rem;border-radius:.7em}
 .devhead h2{margin:0}
 .devhead small{display:block;color:var(--muted);font-weight:600;font-size:.88rem}
-.steps{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:7px}
-.steps li{line-height:1.45}
+.home{margin:0;font-size:.92rem;color:var(--muted)}
+.set{display:flex;flex-direction:column;gap:4px}
+.set h3{margin:4px 0 2px;font-size:1rem}
+.set .sh{direction:ltr;text-align:left;font-family:var(--mono);font-size:.7rem;font-weight:600;letter-spacing:.4px;color:var(--muted);border-bottom:1px solid var(--line);padding:6px 2px 2px}
+.set .sr{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 9px;min-height:38px}
+.set .k{flex:0 0 auto;max-width:55%;direction:ltr;unicode-bidi:isolate;text-align:left;font-family:var(--mono);font-weight:600;font-size:.86rem;background:var(--magenta-soft);border:1px solid var(--chipline);border-radius:6px;padding:2px 7px;color:var(--chipfg);overflow-wrap:anywhere}
+.set .v{flex:1;font-weight:700;line-height:1.35}
+.set .n{flex:none;width:1.5em;height:1.5em;border-radius:50%;display:grid;place-items:center;background:var(--line);font-size:.8rem}
+.cell.hr{height:24px;background:none;border:1px solid var(--line);color:var(--fg);font-size:.66rem}
+.set .sh.he{direction:rtl;text-align:right;font-family:inherit;font-size:.8rem}
 .wv{width:1.15em;height:.95em;vertical-align:-1px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 /* step grids, left to right as on the devices */
 .grid{direction:ltr;display:flex;flex-direction:column;gap:5px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
@@ -154,48 +162,57 @@ const BPM0=135;
 const PREP=[
  {d:"imp",t:"התופים, והמנצח",sub:"הקצב של כולם בא ממנו",
   grid:{n:16,rows:[["KICK",[1,5,9,13]],["CLOSED HAT",[2,4,6,8,10,12,14,16]],["OPEN HAT",[3,7,11,15]],["SNARE 2",[5,13]]]},
-  steps:["[RATE] על 135. [PTRN], ואז לחצן של מקום פנוי.",
-   "[STEP]. בוחרים כלי ב־[SHIFT] + הפד שלו, ונוגעים בצעדים שברשת. ככה לארבעת הכלים.",
-   "המחיאה: מחזיקים [COLOR] ונוגעים בפד [SNARE 2]. הוא נדלק בכתום, וסנר 2 נהיה מחיאה.",
-   "צליל: [PITCH] של הקיק לשעה 10, [DECAY] של הקיק לשעה 9: קיק טראנס קצר והדוק. [HATS TONE] לשעה 2, [OPEN HAT DECAY] לשעה 9. [TONE] של סנר 2 לשעה 1.",
-   "[LEVEL] של OPEN HAT ושל SNARE 2 עד הסוף שמאלה. הם בתבנית, ומחכים בשקט לתור שלהם.",
-   "[SHIFT] + [9]: לחצן 9 נדלק. זה מצב הגלגול, לסוף השבירה.",
-   "לשמור: מחזיקים [SAVE] ולוחצים [PTRN]."],
-  why:"קיק קצר משאיר רווח אחרי כל מכה. לשם נכנס הבס."},
+  set:[["",[["RATE / FINE","[135]"]]],
+   ["KICK",[["PITCH","שעה 10"],["DECAY","שעה 9"]]],
+   ["SNARE 2",[["TONE","שעה 1"],["LEVEL","עד הסוף שמאלה"]]],
+   ["CLOSED HAT",[["HATS TONE","שעה 2"]]],
+   ["OPEN HAT",[["OPEN HAT DECAY","שעה 9"],["LEVEL","עד הסוף שמאלה"]]]],
+  press:[["PTRN","ואז לחצן של מקום פנוי"],
+   ["STEP","מצב צעדים"],
+   ["SHIFT + פד","בוחרים כלי, ונוגעים בצעדים שלו ברשת. ככה לכל ארבעת הכלים"],
+   ["COLOR + SNARE 2","מחזיקים [COLOR]: הפד נדלק בכתום, וסנר 2 נהיה מחיאה"],
+   ["SHIFT + 9","לחצן 9 נדלק: גלגול, לסוף השבירה"],
+   ["SAVE + PTRN","מחזיקים [SAVE] ולוחצים [PTRN]: נשמר"]],
+  why:"קיק קצר משאיר רווח אחרי כל מכה. לשם נכנס הבס. שני ה־[LEVEL] בשמאל: הכלים בתבנית, ומחכים בשקט לתור שלהם."},
  {d:"b1",t:"קו האסיד",sub:"לה אחד, וכל העניין בכפתורים",
-  bass:true,
-  steps:["מתחילים מ־🏠 הבית של הדונר (הכפתור למעלה <a class=\"ln\" href=\"b1.html\">בדף שלו</a>).",
-   "עצור. [REC/EDIT], ומחזיקים [CLEAR/REST] שתי שניות: מתחילים נקי.",
-   "נוגעים בקלידים לפי הרשת. אחרי תו עם ▲: [ACCENT]. אחרי תו עם S: [SLIDE]. אחרי 16 זה נגמר לבד.",
-   "צליל: [CUT OFF] לשעה 8, סגור. [RESONANCE] לשעה 12.",
-   "לשמור: [SAVE], [▲] עד מקום פנוי, ושוב [SAVE].",
-   "לפני ▶: [MASTER] עד הסוף שמאלה."],
+  bass:true,home:"b1.html",
+  set:[["FILTER",[["CUT OFF","שעה 8"],["RESONANCE","שעה 12"]]],
+   ["לפני ▶",[["MASTER","עד הסוף שמאלה"]]]],
+  press:[["PLAY/STOP","עוצרים, אם מנגן"],
+   ["REC/EDIT","מצב הקלטה"],
+   ["CLEAR/REST","מחזיקים 2 שניות: מתחילים נקי"],
+   ["🎹","הקלידים לפי הרשת. אחרי 16 זה נגמר לבד"],
+   ["ACCENT","מיד אחרי תו עם ▲"],
+   ["SLIDE","מיד אחרי תו עם S"],
+   ["SAVE · ▲ · SAVE","[▲] עד מקום פנוי: נשמר"]],
   why:"אותו לה כל הזמן, ובכל זאת הוא מדבר: [CUT OFF] ו־[DEPTH] הופכים אותו לשיחה. זה הלב של אסיד."},
  {d:"cr",t:"הבס הנמוך",sub:"שני תווים, בין הקיקים",
-  line:true,
-  steps:["מתחילים מ־🏠 הבית של הכתום (הכפתור למעלה <a class=\"ln\" href=\"crave.html\">בדף שלו</a>).",
-   "צליל: [DECAY] לשעה 10. תו קצר ועגול.",
-   "אוקטבה: [◀ KYBD] פעם אחת. ככה הבס יושב נמוך, מתחת לדונר.",
-   "הקלטה: מצב קלידים, נורה ירוקה. [REC], ואז לפי הרשת: [HOLD/REST], [HOLD/REST], 6, [HOLD/REST], [HOLD/REST], [HOLD/REST], 6, [HOLD/REST]. [REC] שוב.",
-   "לשמור: [SHIFT] + [PLAY/STOP] שתי שניות, [STEP 3] (או מקום פנוי אחר), ואז [SHIFT] + [REC].",
-   "לפני ▶: [VOLUME] עד הסוף שמאלה."],
+  line:true,home:"crave.html",
+  set:[["ENVELOPE",[["DECAY","שעה 10"]]],
+   ["OUTPUT (VCA)",[["VOLUME","עד הסוף שמאלה, לפני ▶"]]]],
+  press:[["◀ KYBD","פעם אחת: אוקטבה נמוכה"],
+   ["REC","במצב קלידים, נורה ירוקה"],
+   ["HOLD/REST · 6","לפי הרשת: ריבוע ריק [HOLD/REST], תו קליד 6"],
+   ["REC","שוב: סוף ההקלטה"],
+   ["SHIFT + PLAY/STOP","מחזיקים 2 שניות"],
+   ["STEP 3","או מקום פנוי אחר"],
+   ["SHIFT + REC","נשמר"]],
   why:"הבס נכנס בדיוק ברווח שבין הקיקים, ולא נלחם בהם. הדונר מדבר מעליו, והכתום נותן משקל."},
  {d:"ed",t:"הקשה מתגלגלת",sub:"רק ברווחים שבין המכות",
-  perc:true,
-  steps:["מתחילים מ־🏠 הבית של הסגול (הכפתור למעלה <a class=\"ln\" href=\"edge.html\">בדף שלו</a>).",
-   "צליל: מתג [SHAPE] של שני המתנדים על [⎍]. [FREQUENCY] של מתנד 1 לשעה 1. [LEVEL] של מתנד 2 לשעה 2, [1-2 FM AMT] לשעה 1. [DECAY] של EG (VCO 1&2) לשעה 9, ו־[DECAY] של OUTPUT (VCA) לשעה 9.",
-   "מתג [SEQ PITCH MOD] על [OSC 1 & 2]. [SCALE] על 1/16.",
-   "[VEL] לפי הרשת: 1, 3, 5 עד הסוף שמאלה, שקט. 2 ו־6 לשעה 11, 4 לשעה 2, 7 לשעה 9, 8 לשעה 3.",
-   "[PITCH] של צעד 4 לשעה 2, ושל צעד 8 לשעה 3. השאר בשעה 12.",
-   "מכוונים לפי האוזן, עד שזה ״טיק־טק״ קצר ומתכתי, לא מכה עגולה.",
-   "לפני ▶: [VOLUME] עד הסוף שמאלה."],
+  perc:true,home:"edge.html",
+  set:[["OSCILLATOR (VCO 1)",[["SHAPE","[⎍]"],["FREQUENCY","שעה 1"],["SEQ PITCH MOD","[OSC 1 & 2]"]]],
+   ["EG (VCO 1&2)",[["DECAY","שעה 9"]]],
+   ["OSCILLATOR (VCO 2)",[["SHAPE","[⎍]"],["LEVEL","שעה 2"],["1-2 FM AMT","שעה 1"]]],
+   ["OUTPUT (VCA)",[["DECAY","שעה 9"],["VOLUME","עד הסוף שמאלה, לפני ▶"]]],
+   ["SEQUENCER",[["SCALE","[1/16]"],["VEL 1-8","השעה כתובה ברשת למעלה"],["PITCH 1-8","השעה כתובה ברשת למעלה"]]]],
+  ear:"בסוף מכוונים לפי האוזן, עד שזה ״טיק־טק״ קצר ומתכתי, לא מכה עגולה.",
   why:"בצעדים 1 ו־5 נוחת הקיק, ובצעד 3 ה״צ״. הסגול ממלא רק את מה שנשאר, ולכן הוא מגלגל ולא מתנגש."}
 ];
 /* the Donner line: [key, S = SLIDE after it, ▲ = ACCENT after it]. Key 7 is low la, key 14 is the la one octave up (b1.html, NOTE). */
 const BASS=[[7,"",""],[7,"",""],[7,"",""],[14,"","▲"],[7,"",""],[7,"S",""],[14,"",""],[7,"",""],
   [7,"",""],[7,"",""],[7,"",""],[14,"","▲"],[7,"",""],[7,"S",""],[14,"",""],[7,"",""]];
 const LINE=[["",""],["",""],["A","6"],["",""],["",""],["",""],["A","6"],["",""]];
-const PERC=[[0,""],[3,""],[0,""],[5,"↑"],[0,""],[3,""],[2,""],[4,"↑"]];  /* VEL size 0..5, PITCH mark */
+const PERC=[[0,"",12],[3,"11",12],[0,"",12],[5,"2",2],[0,"",12],[3,"11",12],[2,"9",12],[4,"3",3]];  /* VEL size 0..5, VEL knob hour ("" = fully left), PITCH knob hour */
 
 /* the five parts. Events: b = bar in the part (e = last bar, for something slow), d = device, t = text,
    r = [from hour, to hour] for a knob that moves slowly, soft = free hands, no exact moment */
@@ -294,11 +311,25 @@ function gridHtml(p){
     return `<div class="grid">${r}<p class="legend">7 = לה נמוך · 14 = לה אחד גבוה יותר · S: אחרי התו [SLIDE] · ▲: אחרי התו [ACCENT]</p></div>`.replace(/\[([^\]]+)\]/g,(m,t)=>`<span class="en">${t}</span>`)}
   if(p.line){r+=cellRow("",nums(8),8,c)+cellRow("NOTE",LINE.map(x=>`<div class="cell${x[0]?" on":""}">${x[0]}</div>`),8,c)+cellRow("KEY",LINE.map(x=>`<div class="cell num">${x[1]||"·"}</div>`),8,c);
     return `<div class="grid">${r}<p class="legend">ריבוע ריק: [HOLD/REST]. בשורה התחתונה: איזה קליד לוחצים. 6 הוא לה.</p></div>`.replace(/\[([^\]]+)\]/g,(m,t)=>`<span class="en">${t}</span>`)}
-  if(p.perc){r+=cellRow("",nums(8),8,c)+cellRow("VEL",PERC.map(x=>x[0]?`<div class="cell on"><i style="width:${6+x[0]*3}px;height:${6+x[0]*3}px"></i>${x[1]?`<span class="m">${x[1]}</span>`:""}</div>`:`<div class="cell">✕</div>`),8,c);
-    return `<div class="grid">${r}<p class="legend">✕ שקט · עיגול גדול: חזק · ↑ צליל גבוה יותר ([PITCH])</p></div>`.replace(/\[([^\]]+)\]/g,(m,t)=>`<span class="en">${t}</span>`)}
+  if(p.perc){/* Raz, 2026-12-12: the circles alone were unclear, so each step's knob hour is written right under it */
+    const hr=x=>`<div class="cell hr">${x}</div>`;
+    r+=cellRow("",nums(8),8,c,"4.6em")+cellRow("VEL",PERC.map(x=>x[0]?`<div class="cell on"><i style="width:${6+x[0]*3}px;height:${6+x[0]*3}px"></i></div>`:`<div class="cell">✕</div>`),8,c,"4.6em")
+      +cellRow("שעה",PERC.map(x=>hr(x[1]||"שמאל")),8,c,"4.6em")+cellRow("PITCH",PERC.map(x=>hr(x[2])),8,c,"4.6em");
+    return `<div class="grid">${r}<p class="legend">המספרים: לאיזו שעה מסובבים את הכפתור של הצעד, [VEL] בשורה ״שעה״ ו־[PITCH] בשורה שלו. ✕ ו״שמאל״: [VEL] עד הסוף שמאלה, שקט.</p></div>`.replace(/\[([^\]]+)\]/g,(m,t)=>`<span class="en">${t}</span>`)}
   return "";
 }
 let openDev=null;/* which device's prep is open; null = the menu */
+/* One control per row, the label as printed on the device in its own left-to-right cell (Raz, 2026-12-12: the sentences mixed English into Hebrew and read scrambled). */
+function setHtml(p){
+  const row=(k,v)=>`<div class="sr"><span class="k">${k}</span><span class="v">${tx(v)}</span></div>`;
+  let h=`<div class="set"><h3>🎛️ מסובבים</h3>`;
+  p.set.forEach(([sec,rows])=>{if(sec)h+=`<div class="sh${/[א-ת]/.test(sec)?" he":""}">${sec}</div>`;rows.forEach(([k,v])=>h+=row(k,v))});
+  h+=`</div>`;
+  if(p.press){h+=`<div class="set"><h3>👆 לוחצים, לפי הסדר</h3>`;
+    p.press.forEach(([k,v],i)=>h+=`<div class="sr"><b class="n">${i+1}</b><span class="k">${k}</span><span class="v">${tx(v)}</span></div>`);
+    h+=`</div>`}
+  return h;
+}
 function drawPrep(){
   let h="";
   if(!openDev){
@@ -310,8 +341,10 @@ function drawPrep(){
     h=`<button class="pback" data-open="">→ כל המכשירים</button>
 <div class="box" style="display:flex;flex-direction:column;gap:10px;border-color:${DEV[p.d].c}">
 <div class="devhead">${dv(p.d)}<div><h2>${DEV[p.d].n}: ${p.t}</h2><small>${p.sub}</small></div></div>
+${p.home?`<p class="home">🏠 מתחילים מהבית של ${DEV[p.d].n} (הכפתור למעלה <a class="ln" href="${p.home}">בדף שלו</a>)</p>`:""}
 ${gridHtml(p)}
-<ol class="steps">${p.steps.map(s=>`<li>${tx(s)}</li>`).join("")}</ol>
+${setHtml(p)}
+${p.ear?`<p class="home">👂 ${tx(p.ear)}</p>`:""}
 <p class="back">💡 ${tx(p.why)}</p></div>`}
   $("#prep").innerHTML=h;
   document.querySelectorAll("#prep [data-open]").forEach(b=>b.onclick=()=>{openDev=b.dataset.open||null;drawPrep();const s=$("#v-prep .scroll");if(s)s.scrollTop=0});
