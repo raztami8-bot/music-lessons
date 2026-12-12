@@ -370,6 +370,11 @@ def page(n):
     html = (SRC / f"l{n}.html").read_text(encoding="utf8")
     # topnav from the artifact version is replaced by the toolbar
     html = re.sub(r'<nav class="topnav".*?</nav>\s*', "", html, count=1, flags=re.S)
+    # Raz, 2026-12-12: no "next lesson / tomorrow" flow. The toolbar tabs are the menu of lessons, so the end links go,
+    # and so does the sentence that sends you on ("מחר: ...", "הבאה: ...", "הבא: ..., ואחריהם ..."). The rest of that line stays.
+    html = re.sub(r'\s*<div class="endnav">.*?</div>', "", html, flags=re.S)
+    html = re.sub(r'\s*(?:מחר|הבאה|הבא): \[\[go:[^\]]*\]\](?:, ואחריהם \[\[go:[^\]]*\]\])?[^.<]*\.', "", html)
+    html = re.sub(r'<p class="end">\s*(?:זהו\.)?\s*</p>\s*', "", html)
     for k in sorted(LESSONS, reverse=True):  # URL_L10 before URL_L1
         html = html.replace(f"URL_L{k}", f"lesson-{k}.html")
     html = srcs(xrefs(any_lines(base_boxes(html, n), n), n))

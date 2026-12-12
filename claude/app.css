@@ -212,6 +212,11 @@ figure.photo{margin:0;background:var(--surface);border:1px solid var(--line);bor
 .pm-done{font:inherit;font-weight:700;min-height:56px;border-radius:14px;border:1.5px solid var(--ok);background:transparent;color:var(--ok);padding:0 16px;cursor:pointer}
 .pm-done.on{background:var(--ok);color:var(--surface)}
 .pm-x{font:inherit;font-size:1.1rem;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer;flex:none}
+.pm-in[hidden],.pm-bot [hidden]{display:none}
+.pm-list{gap:8px}
+.pm-sec{margin:10px 0 0;font-size:.95rem;color:var(--accent)}
+.pm-pick{font:inherit;font-weight:600;text-align:start;min-height:52px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.pm-pick.done{border-color:var(--ok)}
 .pm-hint{font-size:.8rem;color:var(--muted);text-align:center}
 @media (min-width:820px){
   .pm-in{font-size:19px}

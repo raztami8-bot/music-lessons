@@ -164,15 +164,31 @@
   // Overlay
   var pm=document.createElement("div"); pm.className="pm"; pm.hidden=true; pm.setAttribute("role","dialog"); pm.setAttribute("aria-label","מצב נגינה");
   pm.innerHTML='<div class="pm-top"><button class="pm-x" id="pm-x" type="button" aria-label="יציאה ממצב נגינה">✕</button>'+
-    '<div class="pm-where"><small id="pm-stage"></small><b id="pm-title"></b></div><span class="pm-count" id="pm-count"></span></div>'+
-    '<div class="pm-bar"><span id="pm-bar"></span></div>'+
-    '<div class="pm-body" id="pm-body"><div class="pm-in" id="pm-in"></div></div>'+
-    '<div class="pm-bot"><button class="pm-nav" id="pm-prev" type="button">→ הקודם</button>'+
-    '<button class="pm-done" id="pm-done" type="button">סיימתי</button>'+
-    '<button class="pm-nav next" id="pm-next" type="button">הבא ←</button></div>';
+    '<div class="pm-where"><small id="pm-stage"></small><b id="pm-title"></b></div></div>'+
+    '<div class="pm-body" id="pm-body"><div class="pm-in" id="pm-in"></div><div class="pm-in pm-list" id="pm-list" hidden></div></div>'+
+    '<div class="pm-bot"><button class="pm-nav" id="pm-menu" type="button">☰ כל הכרטיסים</button>'+
+    '<button class="pm-done" id="pm-done" type="button">סיימתי</button></div>';
   document.body.appendChild(pm);
   var $=function(id){ return document.getElementById(id); };
-  var holder=$("pm-in"), body=$("pm-body"), cur=-1, marks=[];
+  var holder=$("pm-in"), list=$("pm-list"), body=$("pm-body"), cur=-1, marks=[];
+  /* Raz, 2026-12-12: no next/previous like a game. A list of the lesson's cards; a card opens directly, "☰" comes back. */
+  function showList(){
+    putBack(); cur=-1; holder.hidden=true; list.hidden=false;
+    $("pm-stage").textContent="מצב נגינה"; $("pm-title").textContent="בוחרים כרטיס";
+    $("pm-menu").hidden=true; $("pm-done").hidden=true;
+    var d=get(DONE,{}), last=null, h="";
+    slides.forEach(function(s,i){
+      if(s.stage!==last){ last=s.stage; if(s.stage) h+='<h3 class="pm-sec"></h3>'; }
+      h+='<button class="pm-pick'+(s.id&&d[s.id]?' done':'')+'" type="button" data-i="'+i+'"></button>';
+    });
+    list.innerHTML=h;
+    var hs=list.querySelectorAll(".pm-sec"), k=0; last=null;
+    slides.forEach(function(s,i){ if(s.stage!==last){ last=s.stage; if(s.stage){ hs[k++].textContent=s.stage; } } });
+    [].forEach.call(list.querySelectorAll(".pm-pick"),function(b){ var s=slides[+b.dataset.i];
+      b.textContent=(s.id&&d[s.id]?"✓ ":"")+(s.title||"כרטיס");
+      b.addEventListener("click",function(){ show(+b.dataset.i); }); });
+    body.scrollTop=0;
+  }
 
   function putBack(){
     if(cur<0) return;
@@ -181,13 +197,9 @@
   }
   function show(i){
     i=Math.max(0,Math.min(slides.length-1,i));
-    putBack(); cur=i; var s=slides[i];
+    putBack(); cur=i; var s=slides[i]; holder.hidden=false; list.hidden=true; $("pm-menu").hidden=false;
     s.nodes.forEach(function(n){ var m=document.createComment("pm"); n.parentNode.insertBefore(m,n); marks.push(m); holder.appendChild(n); });
     $("pm-stage").textContent=s.stage; $("pm-title").textContent=s.title;
-    $("pm-count").textContent=(i+1)+" מתוך "+slides.length;
-    $("pm-bar").style.width=Math.round((i+1)/slides.length*100)+"%";
-    $("pm-prev").disabled=(i===0);
-    $("pm-next").textContent=(i===slides.length-1)?"סיום ✓":"הבא ←";
     paintDone(); body.scrollTop=0; set(POS,i);
   }
   function paintDone(){
@@ -198,7 +210,7 @@
   }
   function open(i){
     pm.hidden=false; document.documentElement.style.overflow="hidden";
-    show(i);
+    if(i==null) showList(); else show(i);
     var wb=$("wake"); if(wb && !wb.hidden && !wb.dataset.want) wb.click();
   }
   function close(){
@@ -206,39 +218,21 @@
     pm.hidden=true; document.documentElement.style.overflow="";
     if(c){ c.scrollIntoView({block:"start"}); window.scrollBy(0,-70); }
   }
-  function next(){ if(cur===slides.length-1) close(); else show(cur+1); }
-  function prev(){ show(cur-1); }
-
   $("pm-x").addEventListener("click",close);
-  $("pm-next").addEventListener("click",next);
-  $("pm-prev").addEventListener("click",prev);
+  $("pm-menu").addEventListener("click",showList);
   $("pm-done").addEventListener("click",function(){
     var s=slides[cur]; if(!s.id) return;
     var b=s.card.querySelector(".donebtn"); if(b) b.click();  // same store as the page buttons
     paintDone();
-    if(get(DONE,{})[s.id] && cur<slides.length-1) setTimeout(next,250);
   });
   document.addEventListener("keydown",function(e){
     if(pm.hidden) return;
     if(e.key==="Escape") close();
-    else if(e.key==="ArrowLeft"||e.key==="PageDown") next();
-    else if(e.key==="ArrowRight"||e.key==="PageUp") prev();
   });
 
-  // Swipe: finger moves right = next (Hebrew page turn). Ignore swipes on sideways-scrolling boxes.
-  var sx=0, sy=0, skip=false;
-  body.addEventListener("touchstart",function(e){ var t=e.touches[0]; sx=t.clientX; sy=t.clientY;
-    skip=!!e.target.closest(".grid-box,.pads-box,.tbl-box,.taps,.zoom"); },{passive:true});
-  body.addEventListener("touchend",function(e){ if(skip) return; var t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy;
-    if(Math.abs(dx)>70 && Math.abs(dx)>Math.abs(dy)*1.6){ if(dx>0) next(); else prev(); } },{passive:true});
-
-  // Entry points: toolbar button resumes, card buttons start from that card
+  // Entry points: the toolbar button opens the list of cards, card buttons open that card
   var tb=$("playmode");
-  if(tb) tb.addEventListener("click",function(){
-    var i=get(POS,null);
-    if(i==null){ var d=get(DONE,{}); i=0; for(var k=0;k<slides.length;k++){ if(slides[k].id && !d[slides[k].id]){ i=k; break; } } }
-    open(i);
-  });
+  if(tb) tb.addEventListener("click",function(){ open(null); });
   slides.forEach(function(s,i){
     var head=s.card.querySelector(".card-head"); if(!head) return;
     var b=document.createElement("button"); b.type="button"; b.className="cardplay"; b.textContent="▶ מכאן";

@@ -151,14 +151,14 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 function drawChips(){
   $("#chips").innerHTML=Q.map(q=>`<button class="chip${q.built?"":" soon"}" role="tab" data-q="${q.k}" aria-selected="${q.k===st.q}">${q.e} ${q.n}</button>`).join("");
   document.querySelectorAll("#chips .chip").forEach(b=>b.onclick=()=>{const q=Q.find(x=>x.k===b.dataset.q);
-    if(!q.built){soon(q);return}if(q.k===st.q)return;stop();st.q=q.k;save();drawChips();drawSee();drawPlay();go(st.tab)});
+    if(!q.built){soon(q);return}if(q.k===st.q)return;stop();st.q=q.k;misOpen=null;save();drawChips();drawSee();drawPlay();go(st.tab)});
   const on=document.querySelector("#chips .chip[aria-selected=true]");if(on)on.scrollIntoView({inline:"center",block:"nearest"});
 }
 const slider=(id,name,val)=>`<div class="ctl"><div class="top"><b>${name}</b><span id="${id}O"></span></div>
 <input type="range" id="${id}" min="0" max="100" step="1" value="${val}" aria-label="${name}"></div>`;
 function drawSee(){
   if(st.q==="move"){drawSeeMove();return}
-  $("#see").innerHTML=`<span class="tag">שאלה ${qi("color")} מתוך 5 · 🎨 צבע</span>
+  $("#see").innerHTML=`<span class="tag">🎨 צבע</span>
 <h2>כמה בהיר או כהה?</h2>
 <p class="lead">כל צליל הוא תו אחד, ועוד הרבה צלילים גבוהים וחלשים מעליו. ככל שיש יותר מהם, הצליל בהיר וצורם. המסנן מוריד אותם מלמעלה.</p>
 <div class="scope"><canvas id="spec" aria-label="העמודות: התו והצלילים שמעליו. הקו: המסנן"></canvas>
@@ -176,7 +176,7 @@ ${slider("cut","בהירות",st.cut)}${slider("res","צפצוף",st.res)}
   apply();
 }
 function drawSeeMove(){
-  $("#see").innerHTML=`<span class="tag">שאלה ${qi("move")} מתוך 5 · 🌊 תנועה</span>
+  $("#see").innerHTML=`<span class="tag">🌊 תנועה</span>
 <h2>מה זז בתוך הצליל לבד?</h2>
 <p class="lead">בשאלת הצבע היד שלך הזיזה את המסנן. כאן הוא זז לבד: בכל תו הוא נפתח ונסגר, תו מודגש נפתח יותר, ובגלישה התו נמרח לתו הבא.</p>
 <div class="scope"><canvas id="mov" aria-label="הקו: איפה המסנן לאורך תיבה אחת. מתחת: 16 הצעדים"></canvas>
@@ -204,16 +204,26 @@ ${MOVEK.map(r=>`<div class="devk"><b>${r[0]}</b>${r[1].map(x=>`<span>${x[0]}: ${
 ${KNOBS.map(r=>`<tr><td>${r[0]}</td><td>${r[1][0]}</td><td>${r[1][1]}</td></tr>`).join("")}</table>
 <p class="back" style="margin-top:6px">בסגול, המתג ${en("VCF")} בוחר אם המסנן מוריד את הגבוהים או את הנמוכים.</p></div>`;
 }
+/* Raz, 2026-12-12: a list of the missions to choose from; a mission opens directly and "☰" comes back */
+let misOpen=null;
 function drawPlay(){
-  const q=Q.find(x=>x.k===st.q),list=MIS[st.q];
+  const q=Q.find(x=>x.k===st.q),list=MIS[st.q];if(misOpen!==null&&!list[misOpen])misOpen=null;
+  if(misOpen===null){
   $("#play").innerHTML=`<span class="tag">${q.e} ${q.n} · על המכשיר</span>
 <h2>משימות של 5 דקות</h2>
-<p class="lead">כל משימה עובדת על כל מכשיר. כפתור אחד בכל פעם, ומקשיבים.</p>
+<p class="lead">כל משימה עובדת על כל מכשיר. נוגעים במשימה ונכנסים.</p>
+${list.map((m,i)=>{const d=!!st.done[st.q+":"+i];return `<button class="row pickrow${d?" seen":""}" data-m="${i}"><span>${m[0]}</span><span class="n">${d?"✓":"←"}</span></button>`}).join("")}
 ${knobBox()}
-${list.map((m,i)=>{const k=st.q+":"+i,d=!!st.done[k];return `<div class="box mis${d?" done":""}"><h3>${i+1}. ${m[0]}</h3><ol>${m[1].map(s=>`<li>${s}</li>`).join("")}</ol>
-<p class="ear" style="margin:0">👂 ${m[2]}</p><button class="okb${d?" on":""}" data-k="${k}">${d?"✓ עשיתי":"✓ סמן שעשיתי"}</button></div>`}).join("")}
 ${st.q==="color"?`<p class="back">את ${KNOBS.map(r=>r[1][2]).join(" / ")} (״וואו״ בכל תו) מורידים כך שלא ישפיע. הוא שייך לשאלת התנועה.</p>`:""}`;
-  document.querySelectorAll(".okb").forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(st.done[k])delete st.done[k];else st.done[k]=1;save();drawPlay()});
+  document.querySelectorAll("#play [data-m]").forEach(b=>b.onclick=()=>{misOpen=+b.dataset.m;drawPlay();const s=$("#v-play .scroll");if(s)s.scrollTop=0});
+  return}
+  const m=list[misOpen],k=st.q+":"+misOpen,d=!!st.done[k];
+  $("#play").innerHTML=`<button class="menubtn" id="misback">☰ כל המשימות</button>
+<div class="box mis${d?" done":""}"><h3>${m[0]}</h3><ol>${m[1].map(s=>`<li>${s}</li>`).join("")}</ol>
+<p class="ear" style="margin:0">👂 ${m[2]}</p><button class="okb${d?" on":""}" data-k="${k}">${d?"✓ נעשה":"✓ עשיתי"}</button></div>
+${knobBox()}`;
+  $("#misback").onclick=()=>{misOpen=null;drawPlay()};
+  document.querySelectorAll(".okb").forEach(b=>b.onclick=()=>{if(st.done[k])delete st.done[k];else st.done[k]=1;save();drawPlay()});
 }
 
 /* ---------- the filter math, shared by the pictures and the sound ---------- */
@@ -339,7 +349,7 @@ function go(v){st.tab=v;save();
   document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));
   if(v==="see")requestAnimationFrame(()=>{drawSpec();drawMov()})}
-document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>go(b.dataset.v));
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{if(b.dataset.v==="play"&&misOpen!==null){misOpen=null;drawPlay()}go(b.dataset.v)});
 const shade=$("#shade"),sheet=$("#sheet");
 const closeSheet=()=>shade.classList.remove("on");
 shade.onclick=e=>{if(e.target===shade)closeSheet()};

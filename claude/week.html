@@ -50,6 +50,9 @@ textarea{width:100%;min-height:74px;background:var(--panel);border:1px solid var
 .saved{color:var(--green);font-size:.88rem;margin:4px 0 0;min-height:1.3em}
 .tabs button.done span::after{content:"✓";font-size:.8rem;color:var(--green);margin-inline-start:2px;vertical-align:top}
 .tabs button[aria-selected="true"].done span::after{color:#fff}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick .chip{flex:0 1 auto}
+.pickh{margin:0;font-size:.85rem;font-weight:700;color:var(--muted)}
 .sheet p{margin:0}
 .sheet .rowbtn{display:flex;gap:8px;flex-wrap:wrap}
 .sheet .rowbtn button{flex:1;border-radius:999px;padding:12px 10px;font-weight:700;border:1px solid var(--line);background:var(--card)}
@@ -61,7 +64,7 @@ textarea{width:100%;min-height:74px;background:var(--panel);border:1px solid var
 <div class="bar">
   <a href="index.html">→ הבית</a>
   <h1>האימון השבועי</h1>
-  <button class="newbtn" id="newbtn">🎲 שבוע חדש</button>
+  <button class="newbtn" id="newbtn">🗓️ שבוע חדש</button>
 </div>
 <div class="strip"><div class="in">
   <button class="ideabtn" id="ideabtn"><span aria-hidden="true">💡</span><span class="t"><small>הרעיון של השבוע</small><b id="ideaname"></b></span><span class="wk" id="wk"></span></button>
@@ -70,9 +73,9 @@ textarea{width:100%;min-height:74px;background:var(--panel);border:1px solid var
 
 <main>
   <section class="view" id="v-solo"><div class="scroll"><div class="inner" id="solo"></div></div>
-    <div class="playrow"><button class="timer" data-t="solo"></button><button class="ok" data-ok="solo"></button><button class="dice" id="dice-solo">🎲 נושא אחר</button></div></section>
+    <div class="playrow"><button class="timer" data-t="solo"></button><button class="ok" data-ok="solo"></button></div></section>
   <section class="view" id="v-pair"><div class="scroll"><div class="inner" id="pair"></div></div>
-    <div class="playrow"><button class="timer" data-t="pair"></button><button class="ok" data-ok="pair"></button><button class="dice" id="dice-pair">🎲 זוג אחר</button></div></section>
+    <div class="playrow"><button class="timer" data-t="pair"></button><button class="ok" data-ok="pair"></button></div></section>
   <section class="view" id="v-set"><div class="scroll"><div class="inner" id="set"></div></div>
     <div class="playrow"><button class="timer" data-t="set"></button><button class="ok" data-ok="set"></button></div></section>
 </main>
@@ -88,7 +91,7 @@ textarea{width:100%;min-height:74px;background:var(--panel);border:1px solid var
 <script>
 "use strict";
 /* ---------- content ---------- */
-/* The four devices, in the order the weeks walk through them. cats: the mission groups that exist on each device page
+/* The four devices. Raz picks the device, the group, the pair and the idea from menus (2026-12-12: no dice, no "next in line"). cats: the mission groups that exist on each device page
    (same keys as cats in impact.html, b1.html, crave.html, edge.html, so the link lands on that group). */
 const DEV={
  impact:{n:"האימפקט",e:"💥",c:"#4a5fd6",href:"impact.html",cats:{
@@ -158,11 +161,9 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 function newCat(){const k=Object.keys(DEV[st.dev].cats),last=(st.lastCat||{})[st.dev];let c;do{c=k[rnd(k.length)]}while(k.length>1&&(c===st.cat||c===last));return c}
 function newWeek(first){
   if(first)st={n:1,dev:ORDER[0],seen:[],tab:"solo"};
-  else{st.n++;st.lastCat=st.lastCat||{};st.lastCat[st.dev]=st.cat;st.dev=ORDER[(ORDER.indexOf(st.dev)+1)%ORDER.length];
-    st.focus=(st.note||"").trim()||st.focus||"";st.note=""}
-  st.cat=undefined;st.cat=newCat();
-  st.pair=pick(PAIRS.length,st.pair===undefined?[]:[st.pair]);
-  st.idea=pick(IDEAS.length,st.seen);st.seen=st.seen.concat(st.idea).slice(-5);
+  else{st.n++;st.focus=(st.note||"").trim()||st.focus||"";st.note="";st.done={};save();return}
+  /* the first week only: a starting choice, which Raz changes from the menus */
+  st.cat=Object.keys(DEV[st.dev].cats)[0];st.pair=0;st.idea=0;
   st.done={};save();
 }
 /* A week saved on a device that left the set moves to the first one in the set, and keeps its count. */
@@ -180,17 +181,22 @@ function drawStrip(){
 }
 function drawSolo(){
   const d=DEV[st.dev],c=d.cats[st.cat];
-  $("#solo").innerHTML=`<span class="tag">מפגש 1 · כלי אחד · ${MIN.solo} דקות</span>
+  $("#solo").innerHTML=`<span class="tag">כלי אחד · ${MIN.solo} דקות</span>
+<p class="pickh">מכשיר</p><div class="pick">${ORDER.map(k=>`<button class="chip" data-dev="${k}" aria-selected="${k===st.dev}">${DEV[k].e} ${DEV[k].n}</button>`).join("")}</div>
+<p class="pickh">נושא</p><div class="pick">${Object.keys(d.cats).map(k=>`<button class="chip" data-cat="${k}" aria-selected="${k===st.cat}">${d.cats[k][0]}</button>`).join("")}</div>
 <div class="dev">${ic(st.dev)}<h2>רק ${d.n}</h2></div>
 <p class="lead">שאר המכשירים שקטים. משימה צרה אחת.</p>
 <div class="box"><strong class="h">${c[0]}</strong><p class="rule">${c[1]}</p></div>
 ${ideaBox(2)}
 <a class="big" href="${d.href}#play-${st.cat}">משימות ${c[0]} של ${d.n} ←</a>
 <p class="back">מטרה אחת. כשהיא הושגה, שאר הזמן משחק חופשי.</p>`;
+  document.querySelectorAll("#solo [data-dev]").forEach(b=>b.onclick=()=>{const k=b.dataset.dev;if(k===st.dev)return;st.dev=k;if(!DEV[k].cats[st.cat])st.cat=Object.keys(DEV[k].cats)[0];save();drawSolo()});
+  document.querySelectorAll("#solo [data-cat]").forEach(b=>b.onclick=()=>{st.cat=b.dataset.cat;save();drawSolo()});
 }
 function drawPair(){
   const p=PAIRS[st.pair],a=DEV[p[0]],b=DEV[p[2]];
-  $("#pair").innerHTML=`<span class="tag">מפגש 2 · זוג · ${MIN.pair} דקות</span>
+  $("#pair").innerHTML=`<span class="tag">זוג · ${MIN.pair} דקות</span>
+<p class="pickh">איזה זוג</p><div class="pick">${PAIRS.map((q,i)=>`<button class="chip" data-pair="${i}" aria-selected="${i===st.pair}">${DEV[q[0]].e}${DEV[q[2]].e} ${DEV[q[0]].n} + ${DEV[q[2]].n}</button>`).join("")}</div>
 <div class="dev">${ic(p[0])}${ic(p[2])}<h2>${a.n} + ${b.n}</h2></div>
 <div class="box roles">
 <div class="role"><b>🧱 מחזיק</b><span>${a.n} (${p[1]}). לולאה אחת, ולא נוגעים בה.</span></div>
@@ -200,9 +206,10 @@ function drawPair(){
 ${ideaBox(3)}
 <p class="back">🔁 באמצע הזמן מתחלפים: מי שהחזיק זז, ומי שזז מחזיק.</p>
 <a class="ghost" href="connections.html">🔌 איך מחברים אותם</a>`;
+  document.querySelectorAll("#pair [data-pair]").forEach(b=>b.onclick=()=>{st.pair=+b.dataset.pair;save();drawPair()});
 }
 function drawSet(){
-  $("#set").innerHTML=`<span class="tag">מפגש 3 · סט מלא, מוקלט · ${MIN.set} דקות</span>
+  $("#set").innerHTML=`<span class="tag">סט מלא, מוקלט · ${MIN.set} דקות</span>
 <h2>ג׳אם אחד, מההתחלה עד הסוף</h2>
 <div class="box"><strong class="h">🔴 לפני שמתחילים</strong>מקליטים בטלפון. באוזניות: מניחים אוזנייה אחת על המיקרופון של הטלפון. האיכות לא חשובה, רק לשמוע מה קרה.</div>
 <ol class="parts" id="parts">${PARTS.map(p=>`<li><span class="m">${p[1]} דק׳</span><b>${p[0]}</b><span>${p[2]}</span></li>`).join("")}</ol>
@@ -236,8 +243,6 @@ document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{
 
 /* ---------- buttons ---------- */
 document.querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>{const k=b.dataset.ok;if(st.done[k])delete st.done[k];else st.done[k]=1;save();drawStrip()});
-$("#dice-solo").onclick=()=>{st.cat=newCat();save();drawSolo()};
-$("#dice-pair").onclick=()=>{st.pair=pick(PAIRS.length,[st.pair]);save();drawPair()};
 function go(v){st.tab=v;save();
   document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v))}
@@ -250,15 +255,14 @@ $("#ideabtn").onclick=()=>{const i=IDEAS[st.idea];
   sheet.innerHTML=`<button class="x">✕ סגור</button><h2>💡 ${i[0]}</h2><p class="lead">${i[1]}</p>
 <div class="box"><strong class="h">🎯 כלי אחד</strong>${i[2]}</div><div class="box"><strong class="h">🤝 זוג</strong>${i[3]}</div><div class="box"><strong class="h">🔴 סט</strong>${i[4]}</div>
 <p class="back">רעיון אחד לכל השבוע, בשלושת המפגשים.</p>
-<div class="rowbtn"><button id="otheridea">🎲 רעיון אחר</button></div>`;
+<p class="pickh">רעיון אחר? בוחרים:</p>${IDEAS.map((x,k)=>`<button class="row pickrow${k===st.idea?" cur":""}" data-idea="${k}"><span>💡 ${x[0]}</span><span class="n">${k===st.idea?"✓":"←"}</span></button>`).join("")}`;
   sheet.querySelector(".x").onclick=closeSheet;
-  $("#otheridea").onclick=()=>{st.idea=pick(IDEAS.length,st.seen);st.seen=st.seen.concat(st.idea).slice(-5);save();drawStrip();drawSolo();drawPair();drawSet();$("#ideabtn").onclick()};
+  sheet.querySelectorAll("[data-idea]").forEach(b=>b.onclick=()=>{st.idea=+b.dataset.idea;save();drawStrip();drawSolo();drawPair();drawSet();$("#ideabtn").onclick()});
   shade.classList.add("on")};
 $("#newbtn").onclick=()=>{
-  const nx=DEV[ORDER[(ORDER.indexOf(st.dev)+1)%ORDER.length]],n=Object.keys(st.done).length,note=(st.note||"").trim();
+  const note=(st.note||"").trim();
   sheet.innerHTML=`<button class="x">✕ סגור</button><h2>להתחיל שבוע חדש?</h2>
-<p class="lead">עשית ${n} מתוך 3 מפגשים השבוע.</p>
-<div class="box"><strong class="h">מה ישתנה</strong><ul><li>הכלי הבא בתור: ${nx.e} ${nx.n}</li><li>זוג חדש ורעיון חדש</li>
+<div class="box"><strong class="h">מה ישתנה</strong><ul><li>הסימונים ״✓ עשיתי״ מתאפסים</li><li>המכשיר, הזוג והרעיון נשארים, ומחליפים אותם מהתפריטים</li>
 <li>${note?"מה שרשמת מההקלטה יופיע למעלה":"לא רשמת כלום מההקלטה, אז אין נושא שעובר הלאה"}</li></ul></div>
 <div class="rowbtn"><button class="go" id="yes">כן, שבוע חדש</button><button id="no">עוד לא</button></div>`;
   sheet.querySelector(".x").onclick=closeSheet;$("#no").onclick=closeSheet;

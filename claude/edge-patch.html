@@ -173,7 +173,7 @@ ${p("רצף רק למתנד 1","pitchout","osc1cv","מעבירים את SEQ PITC
 ${p("סווינג מהעוצמה","velout","tempo","כל צעד באורך זמן אחר. מקבלים קצב שמתנדנד.",L27+"#l27-3-2")}
 ${p("עוצמה מלאה","vca","vca","מהיציאה הראשית לערוץ במיקסר, בכבל מונו.","")}
 </section>`.replace(`${chip("vca")} <span>←</span> ${chip("vca")}`,`${chip("vca")} <span>←</span> <span class="chip in">מיקסר</span>`)}
-function nextBtn(i){return i<T.length-1?`<button class="nextbtn" data-next="${i+1}">הבא: ${T[i+1].tab} ←</button>`:""}
+function nextBtn(i){return ""} /* Raz, 2026-12-12: no "next"; the tabs on top are the menu */
 const tabs=document.getElementById("tabs"),main=document.getElementById("main");
 T.forEach((t,i)=>{const b=document.createElement("button");b.className="tab";b.setAttribute("role","tab");b.textContent=t.tab;b.onclick=()=>show(i,true);tabs.appendChild(b)});
 function show(i,user,focus){
