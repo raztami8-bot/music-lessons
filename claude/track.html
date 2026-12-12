@@ -226,10 +226,10 @@ const SEC=[
   why:"בבנייה דבר אחד נכנס, ודבר אחד נפתח לאט. האוזן מרגישה שמשהו מתקרב.",
   ev:[{b:1,d:"b1",t:"[MASTER] של הדונר לשעה 10: האסיד נכנס, עם [CUT OFF] סגור."},
    {b:1,e:16,d:"b1",t:"[CUT OFF] של הדונר נפתח לאט",r:[8,11]},
-   {b:9,d:"imp",t:"[LEVEL] של OPEN HAT לשעה 1: ה״צ״ באוף־ביט נכנס."}]},
+   {b:9,d:"imp",t:"[LEVEL] של [OPEN HAT] לשעה 1: ה״צ״ באוף־ביט נכנס."}]},
  {k:"peak",n:"שיא",bars:32,c:"#d6336c",
   why:"בשיא רק יד אחת עובדת באמת, על הבס. אם מזיזים הכל יחד, שום דבר לא בולט.",
-  ev:[{b:1,d:"imp",t:"[LEVEL] של SNARE 2 לשעה 1: המחיאה נכנסת."},
+  ev:[{b:1,d:"imp",t:"[LEVEL] של [SNARE 2] לשעה 1: המחיאה נכנסת."},
    {b:1,e:8,d:"b1",t:"[RESONANCE] של הדונר עולה",r:[12,2]},
    {b:9,e:12,d:"cr",t:"[VOLUME] של הכתום עולה: הבס הנמוך נכנס",r:[7,12]},
    {b:13,e:24,d:"b1",t:"יד חופשית על הדונר: [CUT OFF], [DEPTH], [DECAY]. לאט, ולא הכל יחד.",soft:1},
@@ -240,7 +240,7 @@ const SEC=[
   why:"השבירה עובדת בגלל מה שחסר. אחרי 16 תיבות בלי קיק, הוא חוזר ומרגיש פי שניים.",
   ev:[{b:1,d:"imp",t:"[MUTE], ואז הפדים [KICK], [CLOSED HAT] ו־[SNARE 2]. נשארים ה״צ״, האסיד, הבס הנמוך והסגול."},
    {b:1,e:4,d:"b1",t:"[CUT OFF] של הדונר יורד",r:[1,9]},
-   {b:9,e:16,d:"cr",t:"רעש עולה: [MIX] של הכתום ימינה, לכיוון EXT/NOISE",r:[7,3]},
+   {b:9,e:16,d:"cr",t:"רעש עולה: [MIX] של הכתום ימינה, לכיוון [EXT/NOISE]",r:[7,3]},
    {b:15,d:"imp",t:"גלגול: אצבע על 1/16 בפס, ונוגעים בפד [SNARE 1]."},
    {b:16,d:"imp",t:"אצבע על 1/32, הכי מהיר. בסוף התיבה עוזבים, והיד על [SHIFT] + [MUTE]."}]},
  {k:"end",n:"סיום",bars:32,c:"#2f9e72",
@@ -251,7 +251,7 @@ const SEC=[
    {b:21,e:24,d:"b1",t:"[CUT OFF] של הדונר נסגר לאט",r:[11,8]},
    {b:25,d:"b1",t:"[MASTER] של הדונר עד הסוף שמאלה: האסיד יוצא."},
    {b:25,e:28,d:"ed",t:"[VOLUME] של הסגול יורד לאט",r:[12,7]},
-   {b:29,d:"imp",t:"[LEVEL] של SNARE 2 ושל OPEN HAT עד הסוף שמאלה. נשארו הקיק וההיי־האט הסגור."},
+   {b:29,d:"imp",t:"[LEVEL] של [SNARE 2] ושל [OPEN HAT] עד הסוף שמאלה. נשארו הקיק וההיי־האט הסגור."},
    {b:33,d:"imp",t:"[STOP]. זה הסוף."}]}
 ];
 /* who plays when, in bars of the whole track (1 to 112), for the map */
@@ -396,7 +396,7 @@ function drawPlay(){
 <div id="ctl"></div>
 </div>
 <div class="box"><strong class="h">לפני ▶</strong><ul class="check">
-<li>${dv("imp")}<span>${tx("[LEVEL] של OPEN HAT ושל SNARE 2 למטה. לחצן 9 דולק, לגלגול.")}</span></li>
+<li>${dv("imp")}<span>${tx("[LEVEL] של [OPEN HAT] ושל [SNARE 2] למטה. לחצן 9 דולק, לגלגול.")}</span></li>
 <li>${dv("b1")}<span>${tx("[MASTER] למטה. [CUT OFF] על שעה 8.")}</span></li>
 <li>${dv("cr")}<span>${tx("[VOLUME] למטה. [MIX] עד הסוף שמאלה.")}</span></li>
 <li>${dv("ed")}<span>${tx("[VOLUME] למטה.")}</span></li>
@@ -448,7 +448,7 @@ function show(){
     x.querySelector("i").style.width=(f*100)+"%";x.classList.toggle("cur",k===i)});
   /* now: what starts on this bar, and anything slow that is still going */
   const now=EV.filter(e=>running?(e.g===g||(e.ge>e.g&&g>=e.g&&g<=e.ge)):e.g===START[from]&&e.b===1);
-  $("#now").innerHTML=now.length?now.map(e=>evRow(e,g,frac,"ev")).join(""):`<p class="idle">${running?"מנגנים. אין מה לשנות בתיבה הזו.":"מוכן? ▶ למטה, ביחד עם PLAY באימפקט."}</p>`;
+  $("#now").innerHTML=now.length?now.map(e=>evRow(e,g,frac,"ev")).join(""):`<p class="idle">${running?"מנגנים. אין מה לשנות בתיבה הזו.":"מוכן? ▶ למטה, ביחד עם [PLAY/PAUSE] באימפקט."}</p>`;
   /* next: the first thing that starts after this bar */
   const nx=EV.find(e=>e.g>g&&!e.soft);
   if(nx){const d=nx.g-g;let w=d===1?"בתיבה הבאה":`בעוד <b>${d}</b> תיבות`;

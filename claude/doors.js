@@ -39,6 +39,7 @@
    cats     [[key,label]], catName {key:label}, play [{c, t, d:[...], ids, set, from, back, min}]
      setup    optional function(BASE, BOX), runs once on the board before anything is drawn
    In any text: {id} becomes the control's name as a button that opens it, [TEXT] becomes a label as printed on the board.
+   Steps that set several controls ("{a} לשעה 3, {b} על [X]") show as one row per control when rows.js is loaded first (tb()).
    Hours: 7 = all the way left, 5 = all the way right. */
 (function(){
 "use strict";
@@ -59,6 +60,8 @@ const WAVE={"⊓":wvs("M0,0 v-8 h6 v8 h6 v-8","ריבוע"),"∧":wvs("M0,0 l6,-
 const WORD={"⊓":"ציור ריבוע","∧":"ציור משולש","⎍":"ציור פולס","⊿":"ציור מסור"};  /* the same, in copied text */
 const wv=t=>WAVE[t]||String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const tx=s=>s.replace(/\{(\w+)\}/g,(m,id)=>E.names[id]?nm(id):m).replace(/\[([^\]]+)\]/g,(m,t)=>`<span class="en">${WAVE[t]||t}</span>`);
+/* tb: text that may set several controls, shown as one row per control when it does (rows.js) */
+const tb=s=>window.ROWS?window.ROWS(s,tx):tx(s);
 
 /* ---------- the board, and crops of it ---------- */
 const tpl=document.createElement("template"); tpl.innerHTML=E.svg;
@@ -132,7 +135,7 @@ function ctlHtml(id,short){
   const h=he(id),o=(D.rowText||{})[id]||{},x=(D.explain||{})[id],kind=o.kind||h[1];
   let s=`<div class="top"><span class="en">${o.name||E.names[id]}</span><span class="kind${/^יציא/.test(kind)?" out":""}">${kind}</span></div><div class="he">${o.he||h[0]}</div>`;
   if(x&&short)s+=`<p>${plain(x.w)}</p>`;
-  else if(x){if(x.sig)s+=`<div class="sig">${tx(x.sig)}</div>`;EXL.forEach(k=>{if(x[k[0]])s+=`<div class="ex ex-${k[0]}"><b>${k[1]}</b><p>${tx(x[k[0]])}</p></div>`})}
+  else if(x){if(x.sig)s+=`<div class="sig">${tx(x.sig)}</div>`;EXL.forEach(k=>{if(x[k[0]])s+=`<div class="ex ex-${k[0]}"><b>${k[1]}</b><p>${tb(x[k[0]])}</p></div>`})}
   else s+=`<p>${o.info||E.info[id]||""}</p>`;
   if(h[2])s+=`<ul class="opts">${h[2].map(x=>`<li><b>${WAVE[x[0]]||x[0]}</b><span>${x[1]}</span></li>`).join("")}</ul>`;
   if(HOME[id]!==undefined)s+=`<span class="athome">🏠 בבית: ${hour(HOME[id])}</span>`;
@@ -146,10 +149,10 @@ function openCtl(id){if(!E.names[id])return;openSheet(el=>{
 })}
 function openHome(){const h=D.home;openSheet(el=>{
   el.insertAdjacentHTML("beforeend",`<h2>${h.title}</h2><p class="lead">${tx(h.lead)}</p>
-  <div class="box hear"><strong class="h">${h.quickTitle||"אין זמן? שלושה צעדים"}</strong><ol>${h.quick.map(q=>`<li>${tx(q)}</li>`).join("")}</ol></div>
+  <div class="box hear"><strong class="h">${h.quickTitle||"אין זמן? שלושה צעדים"}</strong><ol>${h.quick.map(q=>`<li>${tb(q)}</li>`).join("")}</ol></div>
   <p class="back">${tx(h.note)}</p>`);
   h.groups.forEach(g=>{const d=document.createElement("div");d.className="grp";
-    d.innerHTML=`<h3>${g[0]}</h3><p class="sw">${tx(g[1])}</p>`;
+    d.innerHTML=`<h3>${g[0]}</h3><p class="sw">${tb(g[1])}</p>`;
     if(g[2]&&g[2].length){d.appendChild(crops(g[2],HOME));
       if(g[2].length<8)d.insertAdjacentHTML("beforeend",`<div class="dials">${g[2].filter(i=>HOME[i]!==undefined).map(i=>`<span><span class="en">${E.names[i]}</span> <b>${hour(HOME[i])}</b></span>`).join("")}</div>`)}
     el.appendChild(d)});
@@ -175,12 +178,12 @@ function drawLearn(){
     else if(c.ids)el.appendChild(crops(c.ids,c.set))};
   const first=D.textFirst&&!c.all; /* textFirst: what to press comes before the pictures (a board with far-apart controls gives 2 to 4 of them) */
   if(!first)pic();
-  if(c.b)el.insertAdjacentHTML("beforeend",`<p class="lead">${tx(c.b)}</p>`);
-  if(c.tr)el.insertAdjacentHTML("beforeend",`<div class="box"><strong class="h">👆 נסה</strong><ol>${c.tr.map(x=>`<li>${tx(x)}</li>`).join("")}</ol></div>`);
+  if(c.b)el.insertAdjacentHTML("beforeend",`<p class="lead">${tb(c.b)}</p>`);
+  if(c.tr)el.insertAdjacentHTML("beforeend",`<div class="box"><strong class="h">👆 נסה</strong><ol>${c.tr.map(x=>`<li>${tb(x)}</li>`).join("")}</ol></div>`);
   if(first)pic();
-  if(c.hear)el.insertAdjacentHTML("beforeend",`<div class="box hear"><strong class="h">${c.hearT||"👂 שומעים"}</strong>${tx(c.hear)}</div>`);
+  if(c.hear)el.insertAdjacentHTML("beforeend",`<div class="box hear"><strong class="h">${c.hearT||"👂 שומעים"}</strong>${tb(c.hear)}</div>`);
   if(c.btn){const b=document.createElement("button");b.className="big";b.textContent=c.btn[0];b.onclick=act[c.btn[1]];el.appendChild(b)}
-  if(c.back)el.insertAdjacentHTML("beforeend",`<p class="back">${tx(c.back)}</p>`);
+  if(c.back)el.insertAdjacentHTML("beforeend",`<p class="back">${tb(c.back)}</p>`);
   addChk(el,"learn",c.t);
   $("#learnScroll").scrollTop=0;st.learn=li;st.lseen=st.lseen||{};st.lseen[li]=1;save();
 }
@@ -192,7 +195,7 @@ const F=D.find;
 if(D.checks&&D.checks.length)F.push({id:"chk",tab:"🔍 לבדוק",chk:true});
 let fi=Math.max(0,F.findIndex(f=>f.id===st.find));
 F.forEach((f,i)=>{const b=document.createElement("button");b.className="chip";b.textContent=f.tab;b.onclick=()=>{fi=i;if(f.deep)dmenu[f.id]=true;drawFind()};$("#chips").appendChild(b)});
-const qa=(t,a)=>`<div class="row"><div class="he">${t}</div><p>${tx(a)}</p></div>`;
+const qa=(t,a)=>`<div class="row"><div class="he">${t}</div><p>${tb(a)}</p></div>`;
 const plain=s=>tx(s.replace(/\[([^\]]+)\]/g,(m,t)=>WORD[t]?`[${WORD[t]}]`:m)).replace(/<[^>]+>/g,"");
 function drawFind(q){
   const f=F[fi],el=$("#find");el.innerHTML="";st.find=f.id;save();
@@ -418,12 +421,12 @@ function drawDeep(f,el,again,scr){
   el.insertAdjacentHTML("beforeend",`${c.sec?`<span class="tag">${c.sec}</span>`:""}<h2>${c.t}</h2>`);
   if(c.n){const all=[...new Set([].concat(...c.n,c.ids||[]))];const cb=crops(all,c.set||HOME);numbers(cb,c.n);el.appendChild(cb)}
   else if(c.ids)el.appendChild(crops(c.ids,c.set||HOME));
-  (c.p||[]).forEach(t=>el.insertAdjacentHTML("beforeend",`<p class="lead">${tx(t)}</p>`));
+  (c.p||[]).forEach(t=>el.insertAdjacentHTML("beforeend",`<p class="lead">${tb(t)}</p>`));
   if(c.rows)el.insertAdjacentHTML("beforeend",c.rows.map(r=>qa(r[0],r[1])).join(""));
-  if(c.tr)el.insertAdjacentHTML("beforeend",`<div class="box"><strong class="h">👆 נסה</strong><ol>${c.tr.map(x=>`<li>${tx(x)}</li>`).join("")}</ol></div>`);
-  if(c.hear)el.insertAdjacentHTML("beforeend",`<div class="box hear"><strong class="h">👂 שומעים</strong>${tx(c.hear)}</div>`);
+  if(c.tr)el.insertAdjacentHTML("beforeend",`<div class="box"><strong class="h">👆 נסה</strong><ol>${c.tr.map(x=>`<li>${tb(x)}</li>`).join("")}</ol></div>`);
+  if(c.hear)el.insertAdjacentHTML("beforeend",`<div class="box hear"><strong class="h">👂 שומעים</strong>${tb(c.hear)}</div>`);
   addChk(el,"deep",c.t);
-  if(c.back)el.insertAdjacentHTML("beforeend",`<p class="back">${tx(c.back)}</p>`);
+  if(c.back)el.insertAdjacentHTML("beforeend",`<p class="back">${tb(c.back)}</p>`);
   if(f.archive)archBtn(el,f.archive);
   $(scr||"#findScroll").scrollTop=0;
 }
@@ -469,10 +472,10 @@ function drawPlay(keep){
   const mb=document.createElement("button");mb.className="menubtn";mb.textContent="☰ כל המשימות";mb.onclick=()=>{playMenu=true;drawPlay()};el.appendChild(mb);
   el.insertAdjacentHTML("beforeend",`<span class="tag">${CN[m.c]}</span><h2>${m.t}</h2><p class="from">מתחילים מ: ${tx(m.from||"🏠 הבית")}</p>`);
   /* the steps come before the picture: on a phone the picture used to push them below the screen (measured 2026-11-16) */
-  el.insertAdjacentHTML("beforeend",`<div class="box"><ol>${m.d.map(x=>`<li>${tx(x)}</li>`).join("")}</ol></div>`);
+  el.insertAdjacentHTML("beforeend",`<div class="box"><ol>${m.d.map(x=>`<li>${tb(x)}</li>`).join("")}</ol></div>`);
   addChk(el,"play",m.t);
   if(m.ids)el.appendChild(crops(m.ids,m.set));
-  if(m.back)el.insertAdjacentHTML("beforeend",`<p class="back">חזרה: ${tx(m.back)}</p>`);
+  if(m.back)el.insertAdjacentHTML("beforeend",`<p class="back">חזרה: ${tb(m.back)}</p>`);
   const ok=$("#ok");ok.classList.toggle("on",!!st.done[mi]);ok.textContent=st.done[mi]?"✓ נעשה":"✓ עשיתי";
   if(!keep)$("#playScroll").scrollTop=0;
 }

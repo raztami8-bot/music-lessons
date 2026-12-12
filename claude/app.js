@@ -1,4 +1,22 @@
 (function(){
+  /* A step that sets several controls in one sentence becomes one row per control (rows.js; Raz, 2026-12-12: "כן, לתקן את כולם").
+     Device names (<kbd>, the turn chips, bare CAPITALS) become tokens, the sentence is parsed, and only a sentence that is all
+     "control + position" changes layout. The words stay the same. */
+  if(!window.ROWS)return;
+  var TOK=/<span class="a a-turn"><i>⟳<\/i>סובב (<kbd>[^<]*<\/kbd>)<\/span>|<kbd>[^<]*<\/kbd>/g;
+  document.querySelectorAll(".wrap li>div, .wrap p").forEach(function(el){
+    if(el.closest(".toolbar,.knobs,.pm-in"))return;
+    var html=el.innerHTML;if(!/לשעה|לאפס|עד הסוף/.test(html))return;
+    var toks=[];
+    var s=html.replace(TOK,function(m,k){toks.push(k||m);return "{c"+(toks.length-1)+"}";})
+      .replace(/^<b>([^<]{1,14}:)<\/b>\s*/,"$1 ")
+      .replace(/(^|[\s(]|ו־)([A-Z][A-Z0-9/&]*(?: [A-Z0-9][A-Z0-9/&]*)*)(?= לשעה| לאפס| עד הסוף| ו־)/g,function(m,a,w){toks.push("<kbd>"+w+"</kbd>");return a+"{c"+(toks.length-1)+"}";});
+    if(/[<>]/.test(s))return;
+    var out=window.ROWS(s,function(x){return String(x).replace(/\{c(\d+)\}/g,function(m,i){return toks[+i];}).replace(/\[([^\]]+)\]/g,"<kbd>$1</kbd>");});
+    if(out.indexOf("crow")>=0)el.innerHTML=out;
+  });
+})();
+(function(){
   var NS="http://www.w3.org/2000/svg";
   var LET=["A","A#","B","C","C#","D","D#","E","F","F#","G","G#","A","A#","B","C"];
   var HEB=["לה","לה#","סי","דו","דו#","רה","רה#","מי","פה","פה#","סול","סול#","לה","לה#","סי","דו"];

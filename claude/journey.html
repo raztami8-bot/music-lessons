@@ -106,12 +106,14 @@ textarea{width:100%;min-height:62px;background:var(--panel);border:1px solid var
   <button data-v="after"><span>👂</span>אחרי</button>
 </nav>
 
+<script src="rows.js?v=1"></script>
 <script>
 "use strict";
 /* ---------- content ---------- */
 /* [NAME] is a control as printed on the device. Clock positions: 7 is all the way left, 12 is the middle, 5 is all the way right
    (same as the device pages). They are my starting point, not checked on the device. */
 const K=s=>s.replace(/\[([^\]]+)\]/g,'<span class="en">$1</span>');
+const R=s=>window.ROWS?window.ROWS(s,K):K(s); /* several controls in one sentence: one row each (rows.js) */
 /* Each stage is a list of steps: [seconds, what to do, what you hear]. The seconds of a stage add up to its length,
    so the timer can light the step you should be doing right now. "משעה X לשעה Y" always says where a knob starts and ends. */
 const DEV={
@@ -185,7 +187,7 @@ function drawStrip(){
 const prepRows=d=>[
  ["drum","🥁","האימפקט: קיק ישר, ארבע לתיבה",`<p class="back">כולם מסונכרנים אליו. המהירות לא משנה, גם איטי עובד.</p>`],
  ["bass","🎸","הוולקה בס: תו אחד שחוזר",`<p class="back">לא נוגעים בו כל המסע.</p>`],
- [st.dev+"-start",d.e,`${d.n}: נקודת התחלה`,`<ul>${d.start.map(x=>`<li>${K(x)}</li>`).join("")}</ul>`],
+ [st.dev+"-start",d.e,`${d.n}: נקודת התחלה`,`<ul>${d.start.map(x=>`<li>${R(x)}</li>`).join("")}</ul>`],
  [st.dev+"-tune","🎯",`${d.n} מעל הבס, באותו תו`,`<p>${K(d.tune)}</p><p class="back">💡 כששני צלילים כמעט באותו תו, שומעים ״וואו־וואו״ איטי. מסובבים עד שהוא נעלם: זה אותו תו בדיוק.</p>`]];
 function drawPrep(){
   const d=DEV[st.dev],rows=prepRows(d),n=rows.filter(r=>st.prep[r[0]]).length;
@@ -221,7 +223,7 @@ ${pre}
 ${ended?"":`<div class="now${pulse?" pulse":""}">
 <div class="top"><h2>${i+1}. ${s[0]}</h2><span class="m">${s[1]} דק׳</span></div>
 <p class="next" id="next"></p>
-<ol class="do">${steps.map((x,j)=>`<li class="${j===curStep?"on":run&&j<curStep?"past":""}"><span class="tm">${mmss(o[j])}–${mmss(o[j]+x[0])}</span><div class="tx"><p class="act">${K(x[1])}</p><p class="hr">👂 ${K(x[2])}</p></div></li>`).join("")}</ol>
+<ol class="do">${steps.map((x,j)=>`<li class="${j===curStep?"on":run&&j<curStep?"past":""}"><span class="tm">${mmss(o[j])}–${mmss(o[j]+x[0])}</span><div class="tx"><p class="act">${R(x[1])}</p><p class="hr">👂 ${K(x[2])}</p></div></li>`).join("")}</ol>
 <p class="why">💡 ${s[3]}</p></div>`}
 ${i===3?`<div class="box hear"><strong class="h">🎧 בונוס לדקה האחרונה: הצליל זז גם במרחב</strong>${K(SPACE.on)}<p class="back">אין צורך באפקט: באוזניות שומעים את הצליל עובר מאוזן לאוזן. הידיים כבר לא על הסינתיסייזר, אז יש יד פנויה.</p></div>
 <p class="back">מרגיש מסובך בהתחלה? מדלגים על השלב הזה, ונשארים עם שלב 3 עוד שתי דקות.</p>`:""}

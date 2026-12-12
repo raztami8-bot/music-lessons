@@ -432,6 +432,7 @@ def page(n):
 <div class="wrap">
 {html}
 </div>
+<script src="rows.js"></script>
 <script src="app.js"></script>
 <script src="extras.js"></script>
 {KITJS if n in KIT_LESSONS else ""}{T8JS if n in T8_LESSONS else ""}{VBJS if n in VB_LESSONS else ""}{CRJS if n in CR_LESSONS else ""}{EDJS if n in ED_LESSONS else ""}{NAVJS}</body>
