@@ -14,7 +14,7 @@
      names    optional: {id:name} to replace names from the panel (when the board prints the same word on several knobs)
      find tabs with a board may also give x:[x0,x1]: a column of the board instead of a full row
      a find tab may give deep:[{sec, t, p:[paragraphs], ids, set, tr:[...], hear, rows:[[term,text]], back}] instead: one long explanation per screen,
-       with prev/next and a list of topics; its links (if any) come on the last card
+       opening on a list of its cards; its links (if any) come under the list
      a find tab with deep may also give n:[[ids],[ids],...] on a card: one entry per line of tr. The board shows those controls with a gold number
        for the line they belong to (a control pressed twice gets two numbers), so the card reads "1 here, 2 here". The crop is made of n plus ids.
        Each deep find tab keeps its own place (st["dk_"+id]); the deep door keeps st.deep. (Raz, 2026-11-29: the Crave sequencer, one action per card.)
@@ -30,8 +30,9 @@
    chkOnCards optional, false: the check boxes stay off the cards and live only in the "🔍 לבדוק" tab (the Impact, before Raz has it)
    textFirst optional, true: in the learn door the lead and the steps come before the board pictures (the Impact: 2 to 4 pictures a card)
    archive  optional: {label, title, hint, links:[[href,title,note]]}: a quiet button at the end of every find tab (pages with three doors)
-   The learn door has a "☰ all the cards" button (a list in a sheet); the deep door opens on a menu of all its topics by subject (sec),
-       and each card has "☰ all the topics" to come back. Prev/next stay as a shortcut only. (Raz, 2026-11-13: "not like a computer game where I press next".)
+   Every door opens on a list: learn (all the cards), play (the missions of the chosen group), deep (all the topics by subject, sec), and a deep find tab
+       (its cards). A card opens directly and "☰" comes back. No prev/next, no progress bar, no dice. (Raz, 2026-11-13: "not like a computer game where I
+       press next"; 2026-12-12: "הכל נתון לבחירה לפי תפריטים פשוטים וברורים".)
    deep.top optional: the name of a group (sec) that the menu shows first
    deep     optional, with <section id="v-deep"> and a fourth tab button in the page: {cards:[...as in a deep find tab], archive:{label, title, hint, links:[[href,title,note]]}}
        a fourth door for the long explanations. The archive (older pages of this device) opens from a quiet button under every card.
@@ -158,14 +159,17 @@ const act={home:openHome,play:()=>go("play"),find:()=>go("find"),deep:()=>go("de
 
 /* ---------- 1. learn ---------- */
 const L=D.learn;
-let li=Math.min(st.learn||0,L.length-1);
+let li=Math.min(st.learn||0,L.length-1),learnMenu=true;
+/* Raz, 2026-12-12: no "next" like a game. The door opens on a list of all its cards; a card opens directly, "☰" comes back. */
 function drawLearn(){
-  const c=L[li],el=$("#learn");el.innerHTML="";
-  $("#prog").innerHTML=L.map((x,i)=>`<i class="${i<=li?"d":""}"></i>`).join("");
-  const mb=document.createElement("button");mb.className="menubtn";mb.textContent=`☰ כל הכרטיסים · ${li+1} / ${L.length}`;
-  mb.onclick=()=>openSheet(sh=>{sh.insertAdjacentHTML("beforeend",`<h2>${D.learnTitle||"הבסיס: כל הכרטיסים"}</h2><p class="lead">נוגעים בכרטיס וקופצים אליו. אין חובה ללכת לפי הסדר.</p>`);
-    L.forEach((x,i)=>{const b=document.createElement("button");b.className="row pickrow"+(i===li?" cur":"");b.innerHTML=`<span class="n">${i+1}</span><span>${x.t}</span>`;
-      b.onclick=()=>{shade.classList.remove("on");li=i;drawLearn()};sh.appendChild(b)})});
+  const el=$("#learn");el.innerHTML="";
+  if(learnMenu){const seen=st.lseen||{};
+    el.insertAdjacentHTML("beforeend",`<h2>${D.learnTitle||"הבסיס: כל הכרטיסים"}</h2><p class="lead">נוגעים בכרטיס ונכנסים. אין סדר ואין חובה.</p>`);
+    L.forEach((x,i)=>{const b=document.createElement("button");b.className="row pickrow"+(seen[i]?" seen":"");b.innerHTML=`<span>${x.t}</span><span class="n">${seen[i]?"✓":"←"}</span>`;
+      b.onclick=()=>{li=i;learnMenu=false;drawLearn()};el.appendChild(b)});
+    $("#learnScroll").scrollTop=0;return}
+  const c=L[li];
+  const mb=document.createElement("button");mb.className="menubtn";mb.textContent="☰ כל הכרטיסים";mb.onclick=()=>{learnMenu=true;drawLearn()};
   el.appendChild(mb);el.insertAdjacentHTML("beforeend",`<h2>${c.t}</h2>`);
   const pic=()=>{if(c.all){const d=document.createElement("div");d.className="crop";d.appendChild(BASE.cloneNode(true));el.appendChild(d)}
     else if(c.ids)el.appendChild(crops(c.ids,c.set))};
@@ -178,21 +182,16 @@ function drawLearn(){
   if(c.btn){const b=document.createElement("button");b.className="big";b.textContent=c.btn[0];b.onclick=act[c.btn[1]];el.appendChild(b)}
   if(c.back)el.insertAdjacentHTML("beforeend",`<p class="back">${tx(c.back)}</p>`);
   addChk(el,"learn",c.t);
-  $("#prev").disabled=li===0;$("#next").disabled=li===L.length-1;
-  $("#learnScroll").scrollTop=0;st.learn=li;save();
+  $("#learnScroll").scrollTop=0;st.learn=li;st.lseen=st.lseen||{};st.lseen[li]=1;save();
 }
-const step=d=>{const n=li+d;if(n<0||n>=L.length)return;li=n;drawLearn()};
-$("#prev").onclick=()=>step(-1);$("#next").onclick=()=>step(1);
-(()=>{let x0=null,y0=0;const s=$("#learnScroll");
-  s.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
-  s.addEventListener("touchend",e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
-    if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy))step(dx>0?1:-1)},{passive:true})})();
+/* the old row of prev/next, the progress bar and the dice: hidden on pages that still have them */
+["#prog",".navrow","#dice"].forEach(s=>document.querySelectorAll(s).forEach(x=>{x.hidden=true;x.style.display="none"}));
 
 /* ---------- 2. find ---------- */
 const F=D.find;
 if(D.checks&&D.checks.length)F.push({id:"chk",tab:"🔍 לבדוק",chk:true});
 let fi=Math.max(0,F.findIndex(f=>f.id===st.find));
-F.forEach((f,i)=>{const b=document.createElement("button");b.className="chip";b.textContent=f.tab;b.onclick=()=>{fi=i;drawFind()};$("#chips").appendChild(b)});
+F.forEach((f,i)=>{const b=document.createElement("button");b.className="chip";b.textContent=f.tab;b.onclick=()=>{fi=i;if(f.deep)dmenu[f.id]=true;drawFind()};$("#chips").appendChild(b)});
 const qa=(t,a)=>`<div class="row"><div class="he">${t}</div><p>${tx(a)}</p></div>`;
 const plain=s=>tx(s.replace(/\[([^\]]+)\]/g,(m,t)=>WORD[t]?`[${WORD[t]}]`:m)).replace(/<[^>]+>/g,"");
 function drawFind(q){
@@ -210,7 +209,7 @@ function drawFind(q){
     rc.forEach(r=>el.insertAdjacentHTML("beforeend",qa(r[0],r[1])));
     F.forEach((x,xi)=>{if(x.deep)x.deep.forEach((c,ci)=>{if(hit(c.t)||(c.p||[]).some(t=>hit(plain(t)))){
       const bt=document.createElement("button");bt.className="row";bt.innerHTML=`<div class="he">📚 ${c.t}</div><p>${x.tab}</p>`;
-      bt.onclick=()=>{st["dk_"+x.id]=ci;fi=xi;drawFind()};el.appendChild(bt)}})});
+      bt.onclick=()=>{st["dk_"+x.id]=ci;dmenu[x.id]=false;fi=xi;drawFind()};el.appendChild(bt)}})});
     F.forEach((x,xi)=>{if(x.mine)(st.mine||[]).forEach((pt,pi)=>{if(hit(pt.n)||hit(pt.t||"")){
       const bt=document.createElement("button");bt.className="row";bt.innerHTML=`<div class="he">⭐ ${esc(pt.n)}</div><p>${x.tab}</p>`;
       bt.onclick=()=>{mineView=pi;ed=null;fi=xi;drawFind()};el.appendChild(bt)}})});
@@ -221,7 +220,7 @@ function drawFind(q){
     return}
   if(f.chk){drawChk(el);return}
   if(f.mine){drawMine(f,el);return}
-  if(f.deep){drawDeep(f,el);return}
+  if(f.deep){if(dmenu[f.id]!==false)deepList(f,el);else drawDeep(f,el);return}
   if(f.rows){el.insertAdjacentHTML("beforeend",`<p class="hint">${tx(f.hint||"")}</p>`);f.rows.forEach(r=>{el.insertAdjacentHTML("beforeend",qa(r[0],r[1]));addChk(el,f.id,r[0])});archBtn(el);$("#findScroll").scrollTop=0;return}
   if(f.links){el.insertAdjacentHTML("beforeend",`<p class="hint">${f.hint||""}</p><div class="links">${f.links.map(m=>`<a href="${m[0]}"><span>${m[1]}</span><small>${m[2]}</small></a>`).join("")}</div>`);$("#findScroll").scrollTop=0;return}
   if(f.bands){
@@ -277,8 +276,8 @@ function ckBox(c,link){
   draw();return d}
 const addChk=(el,door,title)=>{if(D.chkOnCards!==false)(CKAT[door+"|"+title]||[]).forEach(c=>el.appendChild(ckBox(c)))}; /* chkOnCards:false: only in the "🔍 לבדוק" tab (a device Raz does not have yet) */
 function ckJump(at){const door=at[0],t=at[1];
-  if(door==="learn"){const i=L.findIndex(x=>x.t===t);if(i>=0){li=i;go("learn")}}
-  else if(door==="play"){const i=M.findIndex(x=>x.t===t);if(i>=0){mi=i;cat="all";st.cat=cat;go("play")}}
+  if(door==="learn"){const i=L.findIndex(x=>x.t===t);if(i>=0){li=i;learnMenu=false;go("learn")}}
+  else if(door==="play"){const i=M.findIndex(x=>x.t===t);if(i>=0){mi=i;cat="all";st.cat=cat;playMenu=false;go("play")}}
   else if(door==="deep"){const i=D.deep.cards.findIndex(x=>x.t===t);if(i>=0){st.deep=i;deepMenu=false;go("deep")}}
   else{const i=F.findIndex(f=>f.id===door);if(i<0)return;fi=i;drawFind();
     const r=[...document.querySelectorAll("#find .row .he")].find(x=>x.textContent===t);if(r)r.scrollIntoView({block:"center"})}}
@@ -401,16 +400,22 @@ function drawEdit(f,el){
   el.appendChild(r);refresh();$("#findScroll").scrollTop=0;
 }
 
-/* a deep tab: one long explanation per screen */
+/* a deep tab: one long explanation per screen. It opens on a list of its cards (dmenu[id] false = a card is open) */
+const dmenu={};
+const linksHtml=f=>f.links?`<p class="hint">${f.hint||""}</p><div class="links">${f.links.map(m=>`<a href="${m[0]}"><span>${m[1]}</span><small>${m[2]}</small></a>`).join("")}</div>`:"";
+function deepList(f,el){const C=f.deep,sk="dk_"+f.id,seen=st[sk+"_seen"]||{};let sec=null;
+  C.forEach((c,i)=>{if(c.sec&&c.sec!==sec){sec=c.sec;el.insertAdjacentHTML("beforeend",`<h3>${sec}</h3>`)}
+    const b=document.createElement("button");b.className="row pickrow"+(seen[i]?" seen":"");b.innerHTML=`<span>${c.t}</span><span class="n">${seen[i]?"✓":"←"}</span>`;
+    b.onclick=()=>{st[sk]=i;dmenu[f.id]=false;drawFind()};el.appendChild(b)});
+  el.insertAdjacentHTML("beforeend",linksHtml(f));
+  if(f.archive)archBtn(el,f.archive);$("#findScroll").scrollTop=0}
 function drawDeep(f,el,again,scr){
   again=again||drawFind;const sk=f.deep&&f.id?"dk_"+f.id:"deep";
   const C=f.deep||f.cards,k=Math.max(0,Math.min(st[sk]||0,C.length-1)),c=C[k];st[sk]=k;save();
-  if(scr){const mb=document.createElement("button");mb.className="menubtn";mb.textContent="☰ כל הנושאים";mb.onclick=()=>{deepMenu=true;again()};el.appendChild(mb);
-    st.seen=st.seen||{};st.seen[k]=1;save()}
-  else{const pick=document.createElement("select");pick.className="search";
-  pick.innerHTML=C.map((x,i)=>`<option value="${i}"${i===k?" selected":""}>${i+1}. ${x.t}</option>`).join("");
-  pick.onchange=()=>{st[sk]=+pick.value;again()};el.appendChild(pick)}
-  el.insertAdjacentHTML("beforeend",`${c.sec?`<span class="tag">${c.sec}</span>`:""}<span class="count">${k+1} / ${C.length}</span><h2>${c.t}</h2>`);
+  const mb=document.createElement("button");mb.className="menubtn";mb.textContent=scr?"☰ כל הנושאים":"☰ כל הכרטיסים";
+  mb.onclick=()=>{if(scr)deepMenu=true;else dmenu[f.id]=true;again()};el.appendChild(mb);
+  if(scr){st.seen=st.seen||{};st.seen[k]=1}else{st[sk+"_seen"]=st[sk+"_seen"]||{};st[sk+"_seen"][k]=1}save();
+  el.insertAdjacentHTML("beforeend",`${c.sec?`<span class="tag">${c.sec}</span>`:""}<h2>${c.t}</h2>`);
   if(c.n){const all=[...new Set([].concat(...c.n,c.ids||[]))];const cb=crops(all,c.set||HOME);numbers(cb,c.n);el.appendChild(cb)}
   else if(c.ids)el.appendChild(crops(c.ids,c.set||HOME));
   (c.p||[]).forEach(t=>el.insertAdjacentHTML("beforeend",`<p class="lead">${tx(t)}</p>`));
@@ -419,11 +424,6 @@ function drawDeep(f,el,again,scr){
   if(c.hear)el.insertAdjacentHTML("beforeend",`<div class="box hear"><strong class="h">👂 שומעים</strong>${tx(c.hear)}</div>`);
   addChk(el,"deep",c.t);
   if(c.back)el.insertAdjacentHTML("beforeend",`<p class="back">${tx(c.back)}</p>`);
-  if(k===C.length-1&&f.links)el.insertAdjacentHTML("beforeend",`<p class="hint">${f.hint||""}</p><div class="links">${f.links.map(m=>`<a href="${m[0]}"><span>${m[1]}</span><small>${m[2]}</small></a>`).join("")}</div>`);
-  const nv=document.createElement("div");nv.className="navrow";nv.style.padding="4px 0 8px";
-  nv.innerHTML=`<button${k===0?" disabled":""}>→ הקודם</button><button class="next"${k===C.length-1?" disabled":""}>הבא ←</button>`;
-  nv.children[0].onclick=()=>{st[sk]=k-1;again()};nv.children[1].onclick=()=>{st[sk]=k+1;again()};
-  el.appendChild(nv);
   if(f.archive)archBtn(el,f.archive);
   $(scr||"#findScroll").scrollTop=0;
 }
@@ -439,36 +439,40 @@ function drawDeepDoor(){const el=$("#deep");el.innerHTML="";
   order.forEach(i=>{const c=C[i];if(c.sec!==sec){sec=c.sec;el.insertAdjacentHTML("beforeend",`<h3>${sec||""}</h3>`)}
     const b=document.createElement("button");b.className="row pickrow"+(seen[i]?" seen":"");b.innerHTML=`<span>${c.t}</span><span class="n">${seen[i]?"✓":"←"}</span>`;
     b.onclick=()=>{st.deep=i;deepMenu=false;drawDeepDoor()};el.appendChild(b)});
-  if(D.deep.archive)archBtn(el,D.deep.archive);$("#deepScroll").scrollTop=0}
+  el.insertAdjacentHTML("beforeend",linksHtml(D.deep));if(D.deep.archive)archBtn(el,D.deep.archive);$("#deepScroll").scrollTop=0}
 /* ---------- 3. play ---------- */
 const M=D.play,CN=D.catName;
-st.done=st.done||{};let cat=st.cat||"all",mi=st.mi,bag=[];
-D.cats.forEach(c=>{const b=document.createElement("button");b.className="chip";b.textContent=c[1];b.dataset.k=c[0];b.onclick=()=>{cat=c[0];st.cat=cat;bag=[];roll()};$("#cats").appendChild(b)});
+st.done=st.done||{};let cat=st.cat||"all",mi=st.mi,playMenu=true;
+/* Raz, 2026-12-12: no dice and no "another mission". The door opens on a list of the missions (the chips choose a group); a mission opens directly. */
+D.cats.forEach(c=>{const b=document.createElement("button");b.className="chip";b.textContent=c[1];b.dataset.k=c[0];b.onclick=()=>{cat=c[0];st.cat=cat;playMenu=true;drawPlay()};$("#cats").appendChild(b)});
 const pool=()=>M.map((m,i)=>i).filter(i=>cat==="all"||M[i].c===cat);
-function roll(){
-  if(!bag.length){bag=pool().filter(i=>i!==mi);const fresh=bag.filter(i=>!st.done[i]);if(fresh.length)bag=fresh;
-    for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}}
-  if(bag.length)mi=bag.pop();drawPlay();
-}
 let tick=null;
 function stopTimer(){clearInterval(tick);tick=null;const b=$("#timer"),m=M[mi]&&M[mi].min||1;b.className="timer";b.textContent="⏱ "+(m===1?"דקה":m+" דקות")}
 $("#timer").onclick=()=>{const b=$("#timer");if(tick||b.classList.contains("end")){stopTimer();return}
   let s=(M[mi].min||1)*60;const show=()=>{b.textContent="⏱ "+Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};b.classList.add("run");show();
   tick=setInterval(()=>{s--;if(s<=0){clearInterval(tick);tick=null;b.className="timer end";b.textContent="✓ נגמר הזמן"}else show()},1000)};
 $("#ok").onclick=()=>{if(st.done[mi])delete st.done[mi];else st.done[mi]=1;save();drawPlay(true)};
-$("#dice").onclick=roll;
 function drawPlay(keep){
-  if(mi===undefined||!M[mi]||(cat!=="all"&&M[mi].c!==cat)){mi=undefined;roll();return}
-  const m=M[mi],el=$("#play");el.innerHTML="";st.mi=mi;save();if(!keep)stopTimer();
+  if(!D.cats.some(c=>c[0]===cat))cat="all";
   [...$("#cats").children].forEach(b=>b.setAttribute("aria-selected",b.dataset.k===cat));
+  const el=$("#play");el.innerHTML="";const row=$(".playrow");
+  if(playMenu||mi===undefined||!M[mi]){playMenu=true;if(row)row.style.display="none";stopTimer();
+    const p=pool(),n=p.filter(i=>st.done[i]).length;
+    el.insertAdjacentHTML("beforeend",`<h2>במה בא לך לנגן?</h2><p class="lead">נוגעים במשימה ונכנסים. אין סדר ואין חובה.</p>`);
+    p.forEach(i=>{const m=M[i],b=document.createElement("button");b.className="row pickrow"+(st.done[i]?" seen":"");
+      b.innerHTML=`<span>${m.t}<small style="display:block;color:var(--muted);font-weight:400">${CN[m.c]}${m.min?" · ⏱ "+(m.min===1?"דקה":m.min+" דקות"):""}</small></span><span class="n">${st.done[i]?"✓":"←"}</span>`;
+      b.onclick=()=>{mi=i;playMenu=false;drawPlay()};el.appendChild(b)});
+    el.insertAdjacentHTML("beforeend",`<p class="tally">עשית ${n} מתוך ${p.length}</p>`);
+    $("#playScroll").scrollTop=0;return}
+  if(row)row.style.display="";
+  const m=M[mi];st.mi=mi;save();if(!keep)stopTimer();
+  const mb=document.createElement("button");mb.className="menubtn";mb.textContent="☰ כל המשימות";mb.onclick=()=>{playMenu=true;drawPlay()};el.appendChild(mb);
   el.insertAdjacentHTML("beforeend",`<span class="tag">${CN[m.c]}</span><h2>${m.t}</h2><p class="from">מתחילים מ: ${tx(m.from||"🏠 הבית")}</p>`);
   /* the steps come before the picture: on a phone the picture used to push them below the screen (measured 2026-11-16) */
   el.insertAdjacentHTML("beforeend",`<div class="box"><ol>${m.d.map(x=>`<li>${tx(x)}</li>`).join("")}</ol></div>`);
   addChk(el,"play",m.t);
   if(m.ids)el.appendChild(crops(m.ids,m.set));
   if(m.back)el.insertAdjacentHTML("beforeend",`<p class="back">חזרה: ${tx(m.back)}</p>`);
-  const p=pool(),n=p.filter(i=>st.done[i]).length;
-  el.insertAdjacentHTML("beforeend",`<p class="tally">עשית ${n} מתוך ${p.length}</p>`);
   const ok=$("#ok");ok.classList.toggle("on",!!st.done[mi]);ok.textContent=st.done[mi]?"✓ נעשה":"✓ עשיתי";
   if(!keep)$("#playScroll").scrollTop=0;
 }
@@ -480,9 +484,9 @@ function go(v){if(v==="deep"&&!HASDEEP)v="learn";st.tab=v;save();
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));
   if(v==="learn")drawLearn();else if(v==="find")drawFind();else if(v==="deep")drawDeepDoor();else drawPlay();
 }
-document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{if(b.dataset.v==="deep")deepMenu=true;go(b.dataset.v)});
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{const v=b.dataset.v;if(v==="deep")deepMenu=true;if(v==="learn")learnMenu=true;if(v==="play")playMenu=true;go(v)});
 /* #play-<cat> opens the missions on one group (week.html links here) */
-const hashCat=()=>{const m=/^#play-(\w+)$/.exec(location.hash);if(!m||!D.cats.some(c=>c[0]===m[1]))return false;cat=m[1];st.cat=cat;bag=[];return true};
+const hashCat=()=>{const m=/^#play-(\w+)$/.exec(location.hash);if(!m||!D.cats.some(c=>c[0]===m[1]))return false;cat=m[1];st.cat=cat;playMenu=true;return true};
 go(hashCat()?"play":/^#(learn|find|play|deep)$/.test(location.hash)?location.hash.slice(1):(st.tab||"learn"));
 ckChip();
 window.addEventListener("hashchange",()=>{if(hashCat())go("play");else if(/^#(learn|find|play|deep)$/.test(location.hash))go(location.hash.slice(1))});
@@ -493,5 +497,5 @@ window.addEventListener("hashchange",()=>{if(hashCat())go("play");else if(/^#(le
   ask();document.addEventListener("visibilitychange",ask);
   /* some browsers give the lock only after a touch, so every touch asks again if it is not held */
   document.addEventListener("pointerdown",ask,{passive:true})})();
-window.DOORS_TEST={M:M,L:L,show:i=>{mi=i;cat="all";drawPlay()},card:i=>{li=i;drawLearn()}};
+window.DOORS_TEST={M:M,L:L,show:i=>{mi=i;cat="all";playMenu=false;drawPlay()},card:i=>{li=i;learnMenu=false;drawLearn()}};
 })();
