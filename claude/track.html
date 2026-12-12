@@ -27,8 +27,6 @@
 .devhead small{display:block;color:var(--muted);font-weight:600;font-size:.88rem}
 .steps{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:7px}
 .steps li{line-height:1.45}
-.ready{align-self:flex-start;border-radius:999px;padding:9px 16px;font-weight:700;background:var(--card);border:1px solid var(--line)}
-.ready.on{background:#1f3a2b;border-color:var(--green);color:var(--green)}
 .wv{width:1.15em;height:.95em;vertical-align:-1px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 /* step grids, left to right as on the devices */
 .grid{direction:ltr;display:flex;flex-direction:column;gap:5px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
@@ -110,7 +108,11 @@
 .check li{display:flex;gap:9px;align-items:flex-start}
 textarea{width:100%;min-height:74px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--fg);font:inherit;resize:vertical}
 .saved{color:var(--green);font-size:.88rem;margin:4px 0 0;min-height:1.3em}
-.tabs button.done span::after{content:"✓";font-size:.8rem;color:var(--green);margin-inline-start:2px;vertical-align:top}
+.pmenu{display:flex;flex-direction:column;gap:10px}
+.pmenu button{display:flex;align-items:center;gap:12px;text-align:start;padding:14px;border-radius:16px;background:var(--card);border:2px solid var(--c);color:var(--fg);font:inherit;min-height:72px}
+.pmenu b{display:block;font-size:1.1rem}
+.pmenu small{color:var(--muted)}
+.pback{font:inherit;font-weight:700;align-self:flex-start;border-radius:999px;padding:9px 16px;background:var(--card);border:1px solid var(--line);color:var(--fg)}
 a.ln{color:var(--chipfg)}
 </style>
 </head>
@@ -255,7 +257,7 @@ const AFTER=[
 const KEY="track1",$=s=>document.querySelector(s);
 let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!st||typeof st!=="object")st={};
-st.prep=st.prep||{};Object.keys(st.prep).forEach(k=>{if(!DEV[k])delete st.prep[k]});if(!(st.bpm>=60&&st.bpm<=200))st.bpm=BPM0;
+delete st.prep;if(!(st.bpm>=60&&st.bpm<=200))st.bpm=BPM0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 
 /* ---------- text ---------- */
@@ -296,24 +298,23 @@ function gridHtml(p){
     return `<div class="grid">${r}<p class="legend">✕ שקט · עיגול גדול: חזק · ↑ צליל גבוה יותר ([PITCH])</p></div>`.replace(/\[([^\]]+)\]/g,(m,t)=>`<span class="en">${t}</span>`)}
   return "";
 }
+let openDev=null;/* which device's prep is open; null = the menu */
 function drawPrep(){
-  let h=`<span class="tag">135 · לה (A) · בערך 3:20 דקות</span>
-<h2>קטע שלם, לא ג׳אם</h2>
-<p class="lead">בכל מכשיר לולאה אחת, מוכנה מראש. את הקטע בונים ממה שנכנס ויוצא: השתקות, כניסות וסיבובים, כל 8 או 16 תיבות.</p>
-<div class="box"><strong class="h">מי מנגן מה</strong><ul>${PREP.map(p=>`<li>${DEV[p.d].e} <b>${DEV[p.d].n}</b>: ${p.t}</li>`).join("")}</ul></div>
-<p class="back">כולם בקצב של האימפקט, 135. החיבורים כמו שאתה רגיל.</p>
-<div class="why">💡 ככה בונים טכנו ואסיד גם באולפן: החומר קבוע, והקטע נבנה ממה שנכנס ויוצא.</div>`;
-  PREP.forEach(p=>{const on=!!st.prep[p.d];
-    h+=`<div class="box" style="display:flex;flex-direction:column;gap:10px;border-color:${DEV[p.d].c}">
+  let h="";
+  if(!openDev){
+    h=`<span class="tag">135 · לה (A) · בערך 3:20 דקות</span>
+<h2>הכנה: בוחרים מכשיר</h2>
+<p class="lead">בכל מכשיר לולאה אחת, מוכנה מראש. כולם בקצב של האימפקט, 135.</p>
+<nav class="pmenu">${PREP.map(p=>`<button data-open="${p.d}" style="--c:${DEV[p.d].c}">${dv(p.d)}<span><b>${DEV[p.d].n}: ${p.t}</b><small>${p.sub}</small></span></button>`).join("")}</nav>`;
+  }else{const p=PREP.find(x=>x.d===openDev);
+    h=`<button class="pback" data-open="">→ כל המכשירים</button>
+<div class="box" style="display:flex;flex-direction:column;gap:10px;border-color:${DEV[p.d].c}">
 <div class="devhead">${dv(p.d)}<div><h2>${DEV[p.d].n}: ${p.t}</h2><small>${p.sub}</small></div></div>
 ${gridHtml(p)}
 <ol class="steps">${p.steps.map(s=>`<li>${tx(s)}</li>`).join("")}</ol>
-<p class="back">💡 ${tx(p.why)}</p>
-<button class="ready${on?" on":""}" data-ready="${p.d}">${on?"✓ מוכן":"סמן שמוכן"}</button></div>`});
-  h+=`<button class="go" data-goto="map">הכל מוכן? למפה של הקטע ←</button>`;
+<p class="back">💡 ${tx(p.why)}</p></div>`}
   $("#prep").innerHTML=h;
-  document.querySelectorAll("[data-ready]").forEach(b=>b.onclick=()=>{const d=b.dataset.ready;if(st.prep[d])delete st.prep[d];else st.prep[d]=1;save();drawPrep();drawTabs()});
-  document.querySelectorAll("#prep [data-goto]").forEach(b=>b.onclick=()=>go(b.dataset.goto));
+  document.querySelectorAll("#prep [data-open]").forEach(b=>b.onclick=()=>{openDev=b.dataset.open||null;drawPrep();const s=$("#v-prep .scroll");if(s)s.scrollTop=0});
 }
 
 /* ---------- the map ---------- */
@@ -371,7 +372,7 @@ ${AFTER.map(a=>`<div class="box${a[0].indexOf("💡")===0?" hear":""}"><strong c
 <div class="box"><strong class="h">📌 אחרי ההקלטה: מקשיבים פעם אחת, ורושמים דבר אחד</strong>
 <textarea id="note" placeholder="מה עבד, ומה הפריע? למשל: השבירה הייתה ארוכה מדי, הבס הנמוך הסתיר את הקיק" aria-label="דבר אחד מההקלטה"></textarea>
 <p class="saved" id="saved" role="status"></p>
-<p class="back">בפעם הבאה מתחילים מזה.</p></div>`;
+</div>`;
   const n=$("#note");n.value=st.note||"";let tm=null;
   n.oninput=()=>{st.note=n.value;save();$("#saved").textContent="";clearTimeout(tm);tm=setTimeout(()=>{$("#saved").textContent=n.value.trim()?"✓ נשמר":""},600)};
   drawCtl();show();
@@ -426,13 +427,12 @@ function show(){
 }
 
 /* ---------- tabs ---------- */
-function drawTabs(){const n=Object.keys(st.prep).length;const b=document.querySelector('.tabs [data-v="prep"]');b.classList.toggle("done",n===PREP.length)}
 function go(v){st.tab=v;save();
   document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v))}
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>go(b.dataset.v));
 
-drawPrep();drawMap();drawPlay();drawTabs();
+drawPrep();drawMap();drawPlay();
 go(/^(prep|map|play)$/.test(st.tab)?st.tab:"prep");
 /* for tests: jump the clock to bar g of the whole track */
 window.TRACK_TEST={at:(g,beat)=>{if(!running)start();t0=performance.now()-((g-START[from])*4+((beat||1)-1)+.2)*beatMs();off=0;show()},SEC,EV,START,TOTAL};
