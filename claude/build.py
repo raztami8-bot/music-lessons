@@ -535,7 +535,7 @@ def hub(totals, mtotal, vbtotal=0, devmaps=None, ntotal=0):
 .dbtn{{--dev:var(--t8);display:flex;flex-direction:column;gap:2px;min-height:132px;padding:16px;border-radius:24px;text-decoration:none;color:#fff;
   background:linear-gradient(145deg,var(--dev),color-mix(in srgb,var(--dev) 68%,#000));box-shadow:0 6px 0 color-mix(in srgb,var(--dev) 55%,#000);transition:transform .08s}}
 .dbtn:active{{transform:translateY(3px)}}
-.dbtn.volca{{--dev:#12907f}}.dbtn.crave{{--dev:#d97706}}.dbtn.edge{{--dev:#b5179e}}.dbtn.t8{{--dev:#d9482b}}.dbtn.impact{{--dev:#4a5fd6;grid-column:1/-1;min-height:96px}}.dbtn.b1{{--dev:#5f8f14;grid-column:1/-1;min-height:96px}}
+.dbtn.volca{{--dev:#12907f}}.dbtn.crave{{--dev:#d97706}}.dbtn.edge{{--dev:#b5179e}}.dbtn.t8{{--dev:#d9482b}}.dbtn.impact{{--dev:#4a5fd6}}.dbtn.b1{{--dev:#5f8f14}}.devs.old .dbtn{{min-height:96px;opacity:.85}}
 .dbtn .e{{font-size:2rem;line-height:1.2}}
 .dbtn b{{font-family:var(--f-display);font-weight:400;font-size:1.45rem;line-height:1.2}}
 .dbtn small{{opacity:.9;font-weight:600;font-size:.88rem;line-height:1.35}}
@@ -589,16 +589,14 @@ def hub(totals, mtotal, vbtotal=0, devmaps=None, ntotal=0):
 <div class="wrap">
 <div class="verrow"><span class="upd" id="upd"><b>עודכן</b><small>{STAMP_TXT}</small></span><button class="refresh" id="refresh" type="button">↻ רענון</button></div>
 <button class="newver" id="newver" type="button" hidden><span class="t"><b>יש עדכון חדש</b><small id="newver-t"></small></span><span class="go">גע כדי לרענן ↻</span></button>
-<header class="hello"><h1>מה מנגנים היום?</h1><p>בוחרים מכשיר. בכל מכשיר אותן לשוניות: להכיר, לשלוף, לשחק.</p></header>
+<header class="hello"><h1>מה מנגנים היום?</h1><p>הסט שלך: ארבעה מכשירים. בכל אחד אותן לשוניות: להכיר, לשלוף, לשחק.</p></header>
 <nav class="devs" aria-label="המכשירים">
-<a class="dbtn t8" href="t8.html" data-k="t8d"><span class="e" aria-hidden="true">🥁</span><b>הטי־8</b><small>תופים ובס</small></a>
-<a class="dbtn volca" href="vb.html" data-k="vbd"><span class="e" aria-hidden="true">🎛️</span><b>הוולקה בס</b><small>בס של שלושה מתנדים</small></a>
-<a class="dbtn crave" href="crave.html" data-k="crave2"><span class="e" aria-hidden="true">🧡</span><b>הקרייב</b><small>קול אחד שמנגן קווים</small></a>
+<a class="dbtn impact" href="impact.html" data-k="impact1"><span class="e" aria-hidden="true">💥</span><b>האימפקט</b><small>התופים · עשרה תופים אנלוגיים</small></a>
+<a class="dbtn b1" href="b1.html" data-k="b1d"><span class="e" aria-hidden="true">🧪</span><b>הדונר</b><small>קו האסיד</small></a>
+<a class="dbtn crave" href="crave.html" data-k="crave2"><span class="e" aria-hidden="true">🧡</span><b>הקרייב</b><small>הבס הנמוך · קול אחד שמנגן קווים</small></a>
 <a class="dbtn edge" href="edge.html" data-k="edge2"><span class="e" aria-hidden="true">💗</span><b>האדג׳</b><small>תופים מסינתזה</small></a>
-<a class="dbtn impact" href="impact.html" data-k="impact1"><span class="e" aria-hidden="true">💥</span><b>האימפקט</b><small>עשרה תופים אנלוגיים</small></a>
-<a class="dbtn b1" href="b1.html" data-k="b1d"><span class="e" aria-hidden="true">🧪</span><b>הדונר</b><small>בס אסיד · חדש</small></a>
 </nav>
-<a class="wkbtn" href="week.html" id="wkbtn"><span class="e" aria-hidden="true">📅</span><span class="t"><b>האימון השבועי</b><small id="wkbtn-t">כלי אחד, זוג, וסט מוקלט</small></span><span class="go" aria-hidden="true">←</span></a>
+<a class="wkbtn" href="week.html?v={STAMP}" id="wkbtn"><span class="e" aria-hidden="true">📅</span><span class="t"><b>האימון השבועי</b><small id="wkbtn-t">כלי אחד, זוג, וסט מוקלט</small></span><span class="go" aria-hidden="true">←</span></a>
 <a class="wkbtn trk" href="track.html"><span class="e" aria-hidden="true">🎬</span><span class="t"><b>לבנות קטע שלם</b><small>קטע 1: אסיד · כל ארבעת המכשירים</small></span><span class="go" aria-hidden="true">←</span></a>
 <a class="wkbtn snd" href="sound.html"><span class="e" aria-hidden="true">🎨</span><span class="t"><b>חמש השאלות של הצליל</b><small>להבין צליל, ואז לשחק חופשי · ניסיון: צבע</small></span><span class="go" aria-hidden="true">←</span></a>
 <a class="wkbtn jrn" href="journey.html"><span class="e" aria-hidden="true">🌀</span><span class="t"><b>מסע של צליל אחד</b><small>תרגיל פסיכדלי · הפתעה בלי דרופ</small></span><span class="go" aria-hidden="true">←</span></a>
@@ -619,6 +617,11 @@ def hub(totals, mtotal, vbtotal=0, devmaps=None, ntotal=0):
 <details class="allbox" id="allbox"><summary>🗄 ארכיון: השיעורים והדפים הישנים</summary>
 <div class="allin">
 <p class="archnote">הגרסה הקודמת של האתר. הכל נשאר כאן, אבל המקום המסודר הוא הכפתורים למעלה.</p>
+<p class="archnote">מכשירים שיצאו מהסט. הדפים שלהם נשארים כאן כמו שהם:</p>
+<nav class="devs old" aria-label="מכשירים שיצאו מהסט">
+<a class="dbtn t8" href="t8.html" data-k="t8d"><span class="e" aria-hidden="true">🥁</span><b>הטי־8</b><small>תופים ובס</small></a>
+<a class="dbtn volca" href="vb.html" data-k="vbd"><span class="e" aria-hidden="true">🎛️</span><b>הוולקה בס</b><small>בס של שלושה מתנדים</small></a>
+</nav>
 <a class="resume" id="resume" href="#" hidden><span class="pl" aria-hidden="true">▶</span><span><small>להמשיך שיעור מאיפה שעצרת</small><b id="resume-t"></b></span></a>
 {secs}</div></details>
 </div>

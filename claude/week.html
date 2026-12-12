@@ -89,14 +89,14 @@ textarea{width:100%;min-height:74px;background:var(--panel);border:1px solid var
 "use strict";
 /* ---------- content ---------- */
 /* The four devices, in the order the weeks walk through them. cats: the mission groups that exist on each device page
-   (same keys as cats in t8.html, vb.html, crave.html, edge.html, so the link lands on that group). */
+   (same keys as cats in impact.html, b1.html, crave.html, edge.html, so the link lands on that group). */
 const DEV={
- t8:{n:"הטי־8",e:"🥁",c:"#d9482b",href:"t8.html",cats:{
-   drum:["🥁 תופים","רק התופים, הבס שותק. ביט אחד, ושלוש גרסאות שלו."],
-   bass:["🎸 בס","קיק פשוט, וכל תשומת הלב לבס. שלושה קווים שונים."],
-   live:["⚡ לייב","תבנית אחת רצה. לא כותבים צעדים: רק משתיקים, מחזירים ומסובבים."],
-   style:["🌍 סגנונות","מקצב אחד מעולם אחר, עד שהוא יושב ביד."]}},
- vb:{n:"הוולקה בס",e:"🎛️",c:"#12907f",href:"vb.html",cats:{
+ impact:{n:"האימפקט",e:"💥",c:"#4a5fd6",href:"impact.html",cats:{
+   sound:["🔊 צליל","קצב אחד רץ, ולא נוגעים בצעדים. שלושה צלילים שונים מאותו קצב."],
+   beat:["🥁 קצב","צליל אחד, ולא נוגעים בכפתורי הצליל. שלושה קצבים שונים."],
+   poly:["🔁 אורכים","כל כלי באורך אחר. שלושה כלים, שלושה אורכים, ומקשיבים איך הקצב מסתובב."],
+   live:["⚡ לייב","קצב אחד רץ. לא כותבים צעדים: רק משתיקים, מחזירים ומסובבים."]}},
+ b1:{n:"הדונר",e:"🧪",c:"#5f8f14",href:"b1.html",cats:{
    sound:["🔊 צליל","קו אחד רץ, ולא נוגעים בתווים. שלושה צלילים שונים מאותו קו."],
    line:["🎼 קו","צליל אחד, ולא נוגעים בכפתורי הצליל. שלושה קווים שונים."],
    live:["⚡ לייב","קו אחד רץ, ומשנים אותו רק ביד, בלי לעצור."]}},
@@ -111,16 +111,17 @@ const DEV={
    live:["⚡ לייב","קצב אחד רץ, ומשנים אותו רק ביד, בלי לעצור."],
    cable:["🔌 כבל","כבל אחד בלבד. שלושה חיבורים שונים, ומה כל אחד עושה."]}}
 };
-const ORDER=["t8","vb","crave","edge"];
+/* The set since Dec 2026: the T-8 and the Volca Bass left the rotation (their pages stay, in the home page archive). */
+const ORDER=["impact","b1","crave","edge"];
 /* Pairs: [holder, its part, mover, its part, what to listen for]. Half way through, they swap. */
 const PAIRS=[
- ["t8","תופים","crave","קו בס","איפה הבס נכנס מול הקיק: יחד איתו, או ברווח שאחריו?"],
- ["t8","תופים","vb","בס","האם הקיק והבס נשמעים שניהם? אם אחד מסתיר, מורידים לו עוצמה במיקסר."],
- ["edge","הקשה","crave","קו","מי ממלא ומי משאיר מקום? כשהקו עמוס, ההקשה מתרוקנת."],
- ["edge","הקשה","vb","בס","האם ההקשה והבס נוגעים באותם רגעים, או עונים זה לזה?"],
- ["vb","בס נמוך","crave","קו גבוה","מי נמוך ומי גבוה. אם שניהם באותו גובה, אחד עולה אוקטבה."],
- ["t8","רק הבס","edge","תופים","האדג׳ הוא המתופף הפעם. האם הבס של הטי־8 יושב עליו?"],
- ["crave","קו קבוע","edge","הקשה","הקו לא זז. כמה אפשר לשנות את ההרגשה רק מההקשה?"]
+ ["impact","תופים","b1","קו אסיד","איפה הקו נכנס מול הקיק: יחד איתו, או ברווח שאחריו?"],
+ ["impact","תופים","crave","בס נמוך","האם הקיק והבס נשמעים שניהם? אם אחד מסתיר, מורידים לו עוצמה במיקסר."],
+ ["crave","בס נמוך","b1","קו אסיד","מי נמוך ומי גבוה. אם שניהם באותו גובה, אחד עולה אוקטבה."],
+ ["edge","הקשה","b1","קו","מי ממלא ומי משאיר מקום? כשהקו עמוס, ההקשה מתרוקנת."],
+ ["edge","הקשה","crave","בס","האם ההקשה והבס נוגעים באותם רגעים, או עונים זה לזה?"],
+ ["impact","קיק וסנר","edge","הקשה נוספת","האדג׳ ממלא את מה שהאימפקט משאיר. האם יש רגע ששניהם מכים יחד ומתערבבים?"],
+ ["b1","קו קבוע","edge","הקשה","הקו לא זז. כמה אפשר לשנות את ההרגשה רק מההקשה?"]
 ];
 /* Ideas: [name, what it is, alone, as a pair, in the full set]. */
 const IDEAS=[
@@ -164,6 +165,8 @@ function newWeek(first){
   st.idea=pick(IDEAS.length,st.seen);st.seen=st.seen.concat(st.idea).slice(-5);
   st.done={};save();
 }
+/* A week saved on a device that left the set moves to the first one in the set, and keeps its count. */
+if(st&&!DEV[st.dev]&&IDEAS[st.idea]&&PAIRS[st.pair]){st.dev=ORDER[0];st.cat=undefined;st.cat=newCat();save()}
 if(!st||!DEV[st.dev]||!IDEAS[st.idea]||!PAIRS[st.pair])newWeek(true);
 
 /* ---------- drawing ---------- */
