@@ -39,6 +39,8 @@
 .cells.n8{grid-template-columns:repeat(4,1fr) 4px repeat(4,1fr)}
 .cell{height:26px;border-radius:5px;background:#2c2a3d;display:grid;place-items:center;font-family:var(--mono);font-size:.72rem;font-weight:600;color:#fff;position:relative}
 .cell.on{background:var(--c)}
+.cell.big{height:34px;font-size:1rem}
+.cell.hi{box-shadow:inset 0 0 0 2px #fff}
 .cell.num{height:auto;background:none;color:var(--muted);font-size:.62rem}
 .cell .m{position:absolute;top:-1px;right:2px;font-size:.6rem;line-height:1}
 .cell .s{position:absolute;bottom:0;left:2px;font-size:.58rem;line-height:1;opacity:.9}
@@ -135,11 +137,12 @@ a.ln{color:var(--chipfg)}
 <script>
 "use strict";
 /* ---------- content ---------- */
-/* Facts and names come from the device pages: impact.html (COMBO, REC), t8.html (״קו האסיד״, COMBO), crave.html (recording, saving),
-   edge.html (״מתכת וזאפ״). Names in [ ] are written as printed on the device. Hours: 7 = all the way left, 5 = all the way right. */
+/* Facts and names come from the device pages: impact.html (COMBO, REC), b1.html (L, COMBO, REC: recording, accent and slide after the note,
+   saving), crave.html (recording, octave, saving), edge.html (״מתכת וזאפ״). Since 2026-12-12 the acid line is on the Donner and the Crave is the
+   low bass (Raz's set: the T-8 left). Hours are a starting point, not checked on the devices. Names in [ ] are written as printed on the device. Hours: 7 = all the way left, 5 = all the way right. */
 const DEV={
  imp:{n:"האימפקט",e:"💥",c:"#4a5fd6",href:"impact.html"},
- t8:{n:"הטי־8",e:"🥁",c:"#d9482b",href:"t8.html"},
+ b1:{n:"הדונר",e:"🧪",c:"#5f8f14",href:"b1.html"},
  cr:{n:"הכתום",e:"🧡",c:"#d97706",href:"crave.html"},
  ed:{n:"הסגול",e:"💗",c:"#b5179e",href:"edge.html"}
 };
@@ -157,26 +160,24 @@ const PREP=[
    "[SHIFT] + [9]: לחצן 9 נדלק. זה מצב הגלגול, לסוף השבירה.",
    "לשמור: מחזיקים [SAVE] ולוחצים [PTRN]."],
   why:"קיק קצר משאיר רווח אחרי כל מכה. לשם נכנס הבס."},
- {d:"t8",t:"בס האסיד",sub:"תו אחד, וכל העניין בכפתורים",
+ {d:"b1",t:"קו האסיד",sub:"לה אחד, וכל העניין בכפתורים",
   bass:true,
-  steps:["[BASS], ואז [KYBD], ואז [REC]. בתצוגה [St. 1].",
-   "בכל צעד לחצן 10, [A]. בצעדים 4, 7, 12, 15: לוחצים גם לחצן 15, [OCT+]. בצעדים 6, 14: גם לחצן 16, [SLIDE]. אחרי צעד 16: [REC].",
-   "הדגשה: מחזיקים את צעד 4 ולוחצים [ACCENT]: [A.On]. אותו דבר בצעד 12.",
-   "צליל: [CUTOFF] לשעה 8, סגור. [RESO] לשעה 12, [ENV MOD] לשעה 10, [DECAY] של הבס לשעה 10.",
-   "התופים של הטי־8 שותקים: ה־[LEVEL] של כל תוף עד הסוף שמאלה. הקיק בא מהאימפקט.",
-   "לפני ▶: [SHIFT] + [BASS]. הלחצן מהבהב: הבס מחכה בשקט.",
-   "לשמור: [SHIFT] + 16, [TEMPO/VALUE] עד [ALL], ואז לחצן 2."],
-  why:"אותו A כל הזמן, ובכל זאת הוא מדבר: [CUTOFF] ו־[ENV MOD] הופכים אותו לשיחה. זה הלב של אסיד."},
- {d:"cr",t:"קו עליון קצר",sub:"ארבעה תווים, והרבה שקט",
+  steps:["מתחילים מ־🏠 הבית של הדונר (הכפתור למעלה <a class=\"ln\" href=\"b1.html\">בדף שלו</a>).",
+   "עצור. [REC/EDIT], ומחזיקים [CLEAR/REST] שתי שניות: מתחילים נקי.",
+   "נוגעים בקלידים לפי הרשת. אחרי תו עם ▲: [ACCENT]. אחרי תו עם S: [SLIDE]. אחרי 16 זה נגמר לבד.",
+   "צליל: [CUT OFF] לשעה 8, סגור. [RESONANCE] לשעה 12.",
+   "לשמור: [SAVE], [▲] עד מקום פנוי, ושוב [SAVE].",
+   "לפני ▶: [MASTER] עד הסוף שמאלה."],
+  why:"אותו לה כל הזמן, ובכל זאת הוא מדבר: [CUT OFF] ו־[DEPTH] הופכים אותו לשיחה. זה הלב של אסיד."},
+ {d:"cr",t:"הבס הנמוך",sub:"שני תווים, בין הקיקים",
   line:true,
   steps:["מתחילים מ־🏠 הבית של הכתום (הכפתור למעלה <a class=\"ln\" href=\"crave.html\">בדף שלו</a>).",
-   "צליל: מתג [SHAPE] על [⎍]. [PULSE WIDTH] לשעה 3, [CUTOFF] לשעה 1, [RESONANCE] לשעה 10, [VCF MOD] לשעה 11, [DECAY] לשעה 10, [GLIDE] לשעה 9.",
-   "אוקטבה: הלחצן ▶ פעמיים. ככה הקו יושב גבוה, מעל הבס.",
-   "הקלטה: מצב קלידים, נורה ירוקה. [REC], ואז קליד לכל צעד: 6, [HOLD/REST], [HOLD/REST], 8, [HOLD/REST], 6, 3, [HOLD/REST]. [REC] שוב.",
-   "כיוון: מנגנים הכל, ו־[VOLUME] של הכתום לשעה 12. מסובבים [FREQUENCY] מעט, עד שה־A של הכתום והבס של הטי־8 לא צורמים זה מול זה.",
+   "צליל: [DECAY] לשעה 10. תו קצר ועגול.",
+   "אוקטבה: [◀ KYBD] פעם אחת. ככה הבס יושב נמוך, מתחת לדונר.",
+   "הקלטה: מצב קלידים, נורה ירוקה. [REC], ואז לפי הרשת: [HOLD/REST], [HOLD/REST], 6, [HOLD/REST], [HOLD/REST], [HOLD/REST], 6, [HOLD/REST]. [REC] שוב.",
    "לשמור: [SHIFT] + [PLAY/STOP] שתי שניות, [STEP 3] (או מקום פנוי אחר), ואז [SHIFT] + [REC].",
    "לפני ▶: [VOLUME] עד הסוף שמאלה."],
-  why:"הקו לא מתחרה בבס, הוא עונה לו. הרבה שקט, ותו גבוה כשהבס נח."},
+  why:"הבס נכנס בדיוק ברווח שבין הקיקים, ולא נלחם בהם. הדונר מדבר מעליו, והכתום נותן משקל."},
  {d:"ed",t:"הקשה מתגלגלת",sub:"רק ברווחים שבין המכות",
   perc:true,
   steps:["מתחילים מ־🏠 הבית של הסגול (הכפתור למעלה <a class=\"ln\" href=\"edge.html\">בדף שלו</a>).",
@@ -188,9 +189,10 @@ const PREP=[
    "לפני ▶: [VOLUME] עד הסוף שמאלה."],
   why:"בצעדים 1 ו־5 נוחת הקיק, ובצעד 3 ה״צ״. הסגול ממלא רק את מה שנשאר, ולכן הוא מגלגל ולא מתנגש."}
 ];
-const BASS=[["A","",""],["A","",""],["A","",""],["A","↑","▲"],["A","",""],["A","S",""],["A","↑",""],["A","",""],
-  ["A","",""],["A","",""],["A","",""],["A","↑","▲"],["A","",""],["A","S",""],["A","↑",""],["A","",""]];
-const LINE=[["A","6"],["",""],["",""],["C","8"],["",""],["A","6"],["E","3"],["",""]];
+/* the Donner line: [key, S = SLIDE after it, ▲ = ACCENT after it]. Key 7 is low la, key 14 is the la one octave up (b1.html, NOTE). */
+const BASS=[[7,"",""],[7,"",""],[7,"",""],[14,"","▲"],[7,"",""],[7,"S",""],[14,"",""],[7,"",""],
+  [7,"",""],[7,"",""],[7,"",""],[14,"","▲"],[7,"",""],[7,"S",""],[14,"",""],[7,"",""]];
+const LINE=[["",""],["",""],["A","6"],["",""],["",""],["",""],["A","6"],["",""]];
 const PERC=[[0,""],[3,""],[0,""],[5,"↑"],[0,""],[3,""],[2,""],[4,"↑"]];  /* VEL size 0..5, PITCH mark */
 
 /* the five parts. Events: b = bar in the part (e = last bar, for something slow), d = device, t = text,
@@ -203,32 +205,32 @@ const SEC=[
    {b:9,e:12,d:"ed",t:"[VOLUME] של הסגול עולה לאט",r:[7,12]}]},
  {k:"build",n:"בנייה",bars:16,c:"#e08a1e",
   why:"בבנייה דבר אחד נכנס, ודבר אחד נפתח לאט. האוזן מרגישה שמשהו מתקרב.",
-  ev:[{b:1,d:"t8",t:"[SHIFT] + [BASS]: הבס נכנס, עם [CUTOFF] סגור."},
-   {b:1,e:16,d:"t8",t:"[CUTOFF] של הטי־8 נפתח לאט",r:[8,11]},
+  ev:[{b:1,d:"b1",t:"[MASTER] של הדונר לשעה 10: האסיד נכנס, עם [CUT OFF] סגור."},
+   {b:1,e:16,d:"b1",t:"[CUT OFF] של הדונר נפתח לאט",r:[8,11]},
    {b:9,d:"imp",t:"[LEVEL] של OPEN HAT לשעה 1: ה״צ״ באוף־ביט נכנס."}]},
  {k:"peak",n:"שיא",bars:32,c:"#d6336c",
   why:"בשיא רק יד אחת עובדת באמת, על הבס. אם מזיזים הכל יחד, שום דבר לא בולט.",
   ev:[{b:1,d:"imp",t:"[LEVEL] של SNARE 2 לשעה 1: המחיאה נכנסת."},
-   {b:1,e:8,d:"t8",t:"[RESO] של הטי־8 עולה",r:[12,2]},
-   {b:9,e:12,d:"cr",t:"[VOLUME] של הכתום עולה: הקו העליון נכנס",r:[7,12]},
-   {b:13,e:24,d:"t8",t:"יד חופשית על הבס: [CUTOFF], [ENV MOD], [DECAY]. לאט, ולא הכל יחד.",soft:1},
-   {b:17,d:"cr",t:"[SHIFT] + [ARP] + 7: הקו של הכתום נגמר בצעד 7, ומסתובב מול הבס."},
-   {b:25,e:32,d:"t8",t:"[CUTOFF] של הטי־8 נפתח לשיא",r:[11,1]},
+   {b:1,e:8,d:"b1",t:"[RESONANCE] של הדונר עולה",r:[12,2]},
+   {b:9,e:12,d:"cr",t:"[VOLUME] של הכתום עולה: הבס הנמוך נכנס",r:[7,12]},
+   {b:13,e:24,d:"b1",t:"יד חופשית על הדונר: [CUT OFF], [DEPTH], [DECAY]. לאט, ולא הכל יחד.",soft:1},
+   {b:24,d:"b1",t:"מחזיקים [ACCENT] בדונר לתיבה אחת: הכל מודגש. עוזבים על ה־1."},
+   {b:25,e:32,d:"b1",t:"[CUT OFF] של הדונר נפתח לשיא",r:[11,1]},
    {b:32,d:"imp",t:"אצבע מוכנה על [MUTE]."}]},
  {k:"break",n:"שבירה",bars:16,c:"#7d5fd6",
   why:"השבירה עובדת בגלל מה שחסר. אחרי 16 תיבות בלי קיק, הוא חוזר ומרגיש פי שניים.",
-  ev:[{b:1,d:"imp",t:"[MUTE], ואז הפדים [KICK], [CLOSED HAT] ו־[SNARE 2]. נשארים ה״צ״, הבס, הקו והסגול."},
-   {b:1,e:4,d:"t8",t:"[CUTOFF] של הטי־8 יורד",r:[1,9]},
+  ev:[{b:1,d:"imp",t:"[MUTE], ואז הפדים [KICK], [CLOSED HAT] ו־[SNARE 2]. נשארים ה״צ״, האסיד, הבס הנמוך והסגול."},
+   {b:1,e:4,d:"b1",t:"[CUT OFF] של הדונר יורד",r:[1,9]},
    {b:9,e:16,d:"cr",t:"רעש עולה: [MIX] של הכתום ימינה, לכיוון EXT/NOISE",r:[7,3]},
    {b:15,d:"imp",t:"גלגול: אצבע על 1/16 בפס, ונוגעים בפד [SNARE 1]."},
    {b:16,d:"imp",t:"אצבע על 1/32, הכי מהיר. בסוף התיבה עוזבים, והיד על [SHIFT] + [MUTE]."}]},
  {k:"end",n:"סיום",bars:32,c:"#2f9e72",
   why:"הסיום הוא הפתיחה הפוך: יוצאים לפי הסדר, והקיק אחרון.",
   ev:[{b:1,d:"imp",t:"[SHIFT] + [MUTE] בדיוק על ה־1: הכל חוזר. ביד השנייה: [MIX] של הכתום חזרה עד הסוף שמאלה."},
-   {b:1,e:16,d:"t8",t:"שיא שני: היד על הבס, כמו בשיא.",soft:1},
+   {b:1,e:16,d:"b1",t:"שיא שני: היד על הדונר, כמו בשיא.",soft:1},
    {b:17,e:20,d:"cr",t:"[VOLUME] של הכתום יורד לאט",r:[12,7]},
-   {b:21,e:24,d:"t8",t:"[CUTOFF] של הטי־8 נסגר לאט",r:[11,8]},
-   {b:25,d:"t8",t:"[SHIFT] + [BASS]: הבס יוצא."},
+   {b:21,e:24,d:"b1",t:"[CUT OFF] של הדונר נסגר לאט",r:[11,8]},
+   {b:25,d:"b1",t:"[MASTER] של הדונר עד הסוף שמאלה: האסיד יוצא."},
    {b:25,e:28,d:"ed",t:"[VOLUME] של הסגול יורד לאט",r:[12,7]},
    {b:29,d:"imp",t:"[LEVEL] של SNARE 2 ושל OPEN HAT עד הסוף שמאלה. נשארו הקיק וההיי־האט הסגור."},
    {b:33,d:"imp",t:"[STOP]. זה הסוף."}]}
@@ -239,22 +241,21 @@ const LAYERS=[
  ["imp","האט סגור",[[1,64,"on"],[81,112,"on"]]],
  ["imp","האט פתוח",[[25,108,"on"]]],
  ["imp","מחיאה",[[33,64,"on"],[81,108,"on"]]],
- ["t8","בס",[[17,32,"in"],[33,64,"on"],[65,80,"low"],[81,100,"on"],[101,104,"out"]]],
- ["cr","קו עליון",[[41,44,"in"],[45,72,"on"],[73,80,"rise"],[81,96,"on"],[97,100,"out"]]],
+ ["b1","אסיד",[[17,32,"in"],[33,64,"on"],[65,80,"low"],[81,100,"on"],[101,104,"out"]]],
+ ["cr","בס נמוך",[[41,44,"in"],[45,72,"on"],[73,80,"rise"],[81,96,"on"],[97,100,"out"]]],
  ["ed","הקשה",[[9,12,"in"],[13,104,"on"],[105,108,"out"]]]
 ];
 const AFTER=[
  ["🔴 מקליטים","הטלפון ליד הרמקול, או אוזנייה אחת על המיקרופון שלו. מתחילים להקליט, ורק אז ▶. האיכות לא חשובה, רק לשמוע מה קרה."],
  ["💡 סאונד שלא חשבת עליו","לכוון את הקיק לבס: [PITCH] של הקיק לאט, עד שהקיק והבס נשמעים כמו צליל אחד ולא כמו שניים שרבים. הכי טוב לשמוע את זה בשבירה, כשהקיק חוזר."],
- ["💡 ועוד אחד","שאלה ותשובה: בשיא השני, הכתום מנגן תיבה ושותק תיבה ([VOLUME] למעלה ולמטה), והבס ״עונה״ בתיבה השקטה."],
- ["🔁 אחרי","[SHIFT] + [ARP] + 8 בכתום מחזיר את הקו ל־8 צעדים. כל השאר שמור בתבניות."]
+ ["💡 ועוד אחד","לעצור את הזמן: בשיא השני, מחזיקים [HOLD] בדונר על תו אחד, ובינתיים [CUT OFF] לאט ימינה. עוזבים על ה־1."]
 ];
 
 /* ---------- state ---------- */
 const KEY="track1",$=s=>document.querySelector(s);
 let st;try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!st||typeof st!=="object")st={};
-st.prep=st.prep||{};if(!(st.bpm>=60&&st.bpm<=200))st.bpm=BPM0;
+st.prep=st.prep||{};Object.keys(st.prep).forEach(k=>{if(!DEV[k])delete st.prep[k]});if(!(st.bpm>=60&&st.bpm<=200))st.bpm=BPM0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 
 /* ---------- text ---------- */
@@ -284,10 +285,13 @@ function gridHtml(p){
   const c=DEV[p.d].c;let r="";
   if(p.grid){r+=cellRow("",nums(16),16,c,"7.2em");p.grid.rows.forEach(([l,on])=>{r+=cellRow(l,Array.from({length:16},(_,i)=>`<div class="cell${on.indexOf(i+1)>=0?" on":""}"></div>`),16,c,"7.2em")});
     return `<div class="grid">${r}</div>`}
-  if(p.bass){r+=cellRow("",nums(16),16,c)+cellRow("BASS",BASS.map(x=>`<div class="cell on">${x[0]}${x[1]?`<span class="m">${x[1]}</span>`:""}${x[2]?`<span class="s">${x[2]}</span>`:""}</div>`),16,c);
-    return `<div class="grid">${r}<p class="legend">↑ אוקטבה למעלה ([OCT+]) · S גלישה ([SLIDE]) · ▲ הדגשה</p></div>`.replace(/\[([^\]]+)\]/g,(m,t)=>`<span class="en">${t}</span>`)}
+  if(p.bass){/* two rows of 8, big enough to read by the device on a phone */
+    const key=x=>`<div class="cell on big${x[0]===14?" hi":""}">${x[0]}${x[1]?`<span class="m">${x[1]}</span>`:""}${x[2]?`<span class="s">${x[2]}</span>`:""}</div>`;
+    const stepNums=o=>Array.from({length:8},(_,i)=>`<div class="cell num">${o+i+1}</div>`);
+    r+=cellRow("צעד",stepNums(0),8,c)+cellRow("קליד",BASS.slice(0,8).map(key),8,c)+cellRow("צעד",stepNums(8),8,c)+cellRow("קליד",BASS.slice(8).map(key),8,c);
+    return `<div class="grid">${r}<p class="legend">7 = לה נמוך · 14 = לה אחד גבוה יותר · S: אחרי התו [SLIDE] · ▲: אחרי התו [ACCENT]</p></div>`.replace(/\[([^\]]+)\]/g,(m,t)=>`<span class="en">${t}</span>`)}
   if(p.line){r+=cellRow("",nums(8),8,c)+cellRow("NOTE",LINE.map(x=>`<div class="cell${x[0]?" on":""}">${x[0]}</div>`),8,c)+cellRow("KEY",LINE.map(x=>`<div class="cell num">${x[1]||"·"}</div>`),8,c);
-    return `<div class="grid">${r}<p class="legend">ריבוע ריק: [HOLD/REST]. בשורה התחתונה: איזה קליד לוחצים.</p></div>`.replace(/\[([^\]]+)\]/g,(m,t)=>`<span class="en">${t}</span>`)}
+    return `<div class="grid">${r}<p class="legend">ריבוע ריק: [HOLD/REST]. בשורה התחתונה: איזה קליד לוחצים. 6 הוא לה.</p></div>`.replace(/\[([^\]]+)\]/g,(m,t)=>`<span class="en">${t}</span>`)}
   if(p.perc){r+=cellRow("",nums(8),8,c)+cellRow("VEL",PERC.map(x=>x[0]?`<div class="cell on"><i style="width:${6+x[0]*3}px;height:${6+x[0]*3}px"></i>${x[1]?`<span class="m">${x[1]}</span>`:""}</div>`:`<div class="cell">✕</div>`),8,c);
     return `<div class="grid">${r}<p class="legend">✕ שקט · עיגול גדול: חזק · ↑ צליל גבוה יותר ([PITCH])</p></div>`.replace(/\[([^\]]+)\]/g,(m,t)=>`<span class="en">${t}</span>`)}
   return "";
@@ -359,13 +363,13 @@ function drawPlay(){
 </div>
 <div class="box"><strong class="h">לפני ▶</strong><ul class="check">
 <li>${dv("imp")}<span>${tx("[LEVEL] של OPEN HAT ושל SNARE 2 למטה. לחצן 9 דולק, לגלגול.")}</span></li>
-<li>${dv("t8")}<span>${tx("[BASS] מהבהב, מושתק. [CUTOFF] על שעה 8.")}</span></li>
+<li>${dv("b1")}<span>${tx("[MASTER] למטה. [CUT OFF] על שעה 8.")}</span></li>
 <li>${dv("cr")}<span>${tx("[VOLUME] למטה. [MIX] עד הסוף שמאלה.")}</span></li>
 <li>${dv("ed")}<span>${tx("[VOLUME] למטה.")}</span></li>
 <li><span class="dv" style="--c:#c0392b">🔴</span><span>הטלפון מקליט.</span></li></ul></div>
 ${AFTER.map(a=>`<div class="box${a[0].indexOf("💡")===0?" hear":""}"><strong class="h">${a[0]}</strong>${tx(a[1])}</div>`).join("")}
 <div class="box"><strong class="h">📌 אחרי ההקלטה: מקשיבים פעם אחת, ורושמים דבר אחד</strong>
-<textarea id="note" placeholder="מה עבד, ומה הפריע? למשל: השבירה הייתה ארוכה מדי, הקו של הכתום הסתיר את הבס" aria-label="דבר אחד מההקלטה"></textarea>
+<textarea id="note" placeholder="מה עבד, ומה הפריע? למשל: השבירה הייתה ארוכה מדי, הבס הנמוך הסתיר את הקיק" aria-label="דבר אחד מההקלטה"></textarea>
 <p class="saved" id="saved" role="status"></p>
 <p class="back">בפעם הבאה מתחילים מזה.</p></div>`;
   const n=$("#note");n.value=st.note||"";let tm=null;
