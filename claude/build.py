@@ -610,7 +610,7 @@ def hub(totals, mtotal, vbtotal=0, devmaps=None, ntotal=0):
 <p class="ckmsg" id="ckmsg" aria-live="polite"></p>
 <h2 class="tog">🔗 ביחד</h2>
 <nav class="more" aria-label="ביחד">
-<a class="together" href="pair.html">🧡💗 קרייב + אדג׳</a><a class="together" href="modular.html">🧱 חושבים מודולרי</a><a class="together" href="journey.html">🌀 מסע של צליל אחד</a><a class="together" href="senders.html">📤 טי־8 ווולקה אל הכתום והסגול</a><a class="together" href="mixer-guide.html">🎚️ המיקסר</a><a class="together" href="connections.html">🔌 חיבורים</a>
+<a class="together" href="pair.html">🧡💗 קרייב + אדג׳</a><a class="together" href="patches.html">🔌 תרגילי כבלים: כתום + סגול</a><a class="together" href="modular.html">🧱 חושבים מודולרי</a><a class="together" href="journey.html">🌀 מסע של צליל אחד</a><a class="together" href="senders.html">📤 טי־8 ווולקה אל הכתום והסגול</a><a class="together" href="mixer-guide.html">🎚️ המיקסר</a><a class="together" href="connections.html">🔌 חיבורים</a>
 </nav>
 <details class="install"><summary>לשמור את העמוד הזה במסך הבית</summary>
 <ol>
